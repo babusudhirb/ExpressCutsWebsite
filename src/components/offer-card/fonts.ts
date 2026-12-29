@@ -6,11 +6,14 @@ import { Allura, Jost, Playfair_Display } from "next/font/google";
  * Offer Page 2 applies these on its page wrapper, the homepage on its offers
  * section only. None preloads: on the homepage they sit far below the first screen,
  * and a preload there competes with the hero photograph.
+ *
+ * Playfair and Jost are the variable files, so no `weight` list: asked for fixed
+ * weights, Google now and then answers with font addresses the build cannot read,
+ * and the deploy fails.
  */
 export const offerSerif = Playfair_Display({
   subsets: ["latin"],
   style: ["normal", "italic"],
-  weight: ["500", "600", "700"],
   variable: "--font-o2-serif",
   display: "swap",
   preload: false,
@@ -18,7 +21,6 @@ export const offerSerif = Playfair_Display({
 
 export const offerSans = Jost({
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
   variable: "--font-o2-sans",
   display: "swap",
   preload: false,
