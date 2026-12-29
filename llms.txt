@@ -1,6 +1,6 @@
-# Express Cuts Unisex Salon
+# Express Cuts Men's Salon
 
-> Express Cuts is a unisex salon in KR Puram, Bengaluru, offering men's haircuts, beard grooming, facials, hair spa and hair colour services.
+> Express Cuts is a men's salon in KR Puram, Bengaluru, offering men's haircuts, beard grooming, facials, hair spa and hair colour services.
 
 ## Contact
 - Website: https://expresscuts.co.in/
