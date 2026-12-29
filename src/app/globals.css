@@ -3,35 +3,35 @@
 /* ───────────────────────── Tokens ───────────────────────── */
 
 @theme {
-  --color-ivory: #f7f3ee;
-  --color-hero: #fbf8f5; /* sampled from the hero photograph's cream field */
-  --color-hero-mobile: #fef9f1; /* sampled from the mobile hero photograph's painted cream wave */
-  --color-cream: #efe8de;
-  --color-paper: #ffffff;
-  --color-ink: #121110;
+  --color-ivory: #f5efe6;
+  --color-hero: #f8f3e9; /* sampled from the hero photograph's cream field, so the two meet without a seam */
+  --color-hero-mobile: #f7f0e7; /* sampled from the mobile hero photograph's painted cream wave */
+  --color-cream: #ece3d6;
+  --color-paper: #fcf8f1;
+  --color-ink: #231f1b;
   /* Solid secondary text — never translucent ink, so it can't grey out over images */
-  --color-ink-soft: #2e2b28; /* body, lists, descriptions — 12.8:1 on ivory */
-  --color-ink-muted: #4a4540; /* labels, metadata, struck prices — 8.6:1 on ivory */
+  --color-ink-soft: #3b352f; /* body, lists, descriptions */
+  --color-ink-muted: #5a5148; /* labels, metadata, struck prices */
   --color-ivory-soft: #ece6dd; /* body on charcoal/night */
   --color-ivory-muted: #c9c0b4; /* labels on charcoal/night */
-  --color-charcoal: #1b1917;
-  --color-night: #0f0e0d;
-  --color-line: #e5dcd0;
-  --color-champagne: #a9845a;
+  --color-charcoal: #29241f;
+  --color-night: #1f1b18;
+  --color-line: #e1d6c7;
+  --color-champagne: #9d784e;
   --color-champagne-soft: #e8dccb;
   --color-bronze: #855a29; /* gold links and labels on cream */
   --color-gold: #cda265; /* gold eyebrows on night grounds */
-  --color-price: #c8102e;
-  --color-call: #1b7a4a; /* offer-card Call buttons only — 5.4:1 with white */
-  --color-call-deep: #145c38;
-  --color-go: #19c463; /* Hair Spa "Call Now" — bright green with ink text, 9.4:1 */
-  --color-go-deep: #14ad56;
-  --color-price-on-dark: #f0475b; /* offer price on night grounds — 5.2:1 */
+  --color-price: #b3283c;
+  --color-call: #2f7553; /* offer-card Call buttons only, white text */
+  --color-call-deep: #265f44;
+  --color-go: #5cb884; /* "Call Now" pill — soft green with ink text */
+  --color-go-deep: #4fa876;
+  --color-price-on-dark: #f07f8b; /* offer price on night grounds */
 
   --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
 
-  --shadow-card: 0 1px 2px rgb(18 17 16 / 0.05), 0 24px 44px -28px rgb(18 17 16 / 0.34);
-  --shadow-float: 0 14px 30px -14px rgb(18 17 16 / 0.4);
+  --shadow-card: 0 1px 2px rgb(60 46 32 / 0.05), 0 26px 48px -30px rgb(60 46 32 / 0.3);
+  --shadow-float: 0 16px 34px -16px rgb(60 46 32 / 0.34);
 }
 
 @theme inline {
@@ -153,27 +153,22 @@
 
 /* ───────────────────────── Hero ───────────────────────── */
 
-.hero {
-  --hero-h: clamp(700px, 100svh, 960px);
-}
-
+/* The photograph is 2.19:1, its cream field on the left, the salon inside a curve
+   that starts about 40% in. Two rules keep the headline off that curve at every
+   width: the hero never grows so tall that the frame crops into the cream (the
+   55vw term), and the frame starts at the shell's own margin, so on wide screens
+   the curve moves right together with the copy. */
 @media (min-width: 1024px) {
   .hero {
-    height: var(--hero-h);
+    height: clamp(calc(var(--nav-h) + 580px), 100svh, calc(var(--nav-h) + min(55vw, 1000px)));
   }
-  /* The photograph is the first screen. It is anchored right so the STYLE rail and
-     thumbnails stay in frame, and its own empty cream field sits under the type;
-     the scrim guarantees that contrast at widths where the frame crops into it. */
-  .hero-scrim {
-    background:
-      linear-gradient(
-        90deg,
-        var(--color-hero) 0 19%,
-        color-mix(in srgb, var(--color-hero) 82%, transparent) 30%,
-        color-mix(in srgb, var(--color-hero) 34%, transparent) 42%,
-        transparent 52%
-      ),
-      linear-gradient(180deg, transparent 78%, color-mix(in srgb, var(--color-hero) 55%, transparent) 100%);
+  .hero-art {
+    position: absolute;
+    inset: var(--nav-h) 0 0 max(0px, calc((100% - 82rem) / 2));
+  }
+  /* Room is given up on both sides of the photograph: some cream, some sofa */
+  .hero-photo {
+    object-position: 42% 50%;
   }
 }
 
@@ -184,8 +179,9 @@
 .hero-line {
   display: block;
   overflow: hidden;
-  padding-bottom: 0.08em;
-  margin-bottom: -0.08em;
+  /* Room for the descenders of "Everyday" inside the clip */
+  padding-bottom: 0.24em;
+  margin-bottom: -0.24em;
 }
 .hero-line > span {
   display: inline-block;
@@ -199,21 +195,82 @@
   animation: bob 2.4s ease-in-out infinite;
 }
 
+/* ───────────────────────── Card stage ───────────────────────── */
+
+/* The pinned, one-card-at-a-time tracks (hooks/useCardStage).
+   Scroll only picks the current stop; these transitions carry the cards there, so
+   nothing is computed per frame and every hand-over ends on a whole card. */
+:root {
+  --stage-ease: cubic-bezier(0.32, 0.72, 0, 1);
+  --stage-time: 0.6s;
+}
+.stage-viewport {
+  overflow: hidden;
+  overflow: clip;
+}
+.stage-track {
+  transition: transform var(--stage-time) var(--stage-ease);
+}
+.stage-card {
+  transition:
+    opacity 0.45s ease-out,
+    transform var(--stage-time) var(--stage-ease);
+  backface-visibility: hidden;
+}
+/* Off stage it is transparent, not `visibility: hidden`: it stays painted, so its
+   photograph is already decoded when its turn comes, and it can still take focus */
+.stage-card[data-on="false"] {
+  opacity: 0;
+  transform: scale(0.965);
+  pointer-events: none;
+  transition-duration: 0.3s, var(--stage-time);
+}
+/* Cards that change places in one spot instead of travelling (offers page, phones) */
+.stage-stack > .stage-card[data-on="false"][data-side="next"] {
+  transform: translate3d(0, 22px, 0) scale(0.975);
+}
+.stage-stack > .stage-card[data-on="false"][data-side="past"] {
+  transform: translate3d(0, -22px, 0) scale(0.975);
+}
+[data-near="true"] .stage-track,
+[data-near="true"] .stage-card {
+  will-change: transform, opacity;
+}
+.stage-bar {
+  transition: transform var(--stage-time) var(--stage-ease);
+}
+.stage-stop {
+  position: absolute;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+/* Touch screens: the browser rests a swipe on the next card. useCardStage sets
+   data-snap on a stage for the length of one swipe. Between two cards the stops are
+   mandatory, the only setting under which a hard flick always stops at the very next
+   one. On the way in only the nearest end draws the page, from a third of a screen. */
+@media (pointer: coarse) and (prefers-reduced-motion: no-preference) {
+  html:has([data-snap]) {
+    scroll-snap-type: y proximity;
+  }
+  html:has([data-snap="all"]) {
+    scroll-snap-type: y mandatory;
+  }
+  [data-snap="all"] .stage-stop,
+  [data-snap="first"] .stage-stop[data-snap-stop="first"],
+  [data-snap="last"] .stage-stop[data-snap-stop="last"] {
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+}
+
 /* ───────────────────────── Offers ───────────────────────── */
 
-.offers-viewport {
-  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 84px);
-  mask-image: linear-gradient(90deg, transparent 0, #000 84px);
-}
 /* Zoomed-out offer photo: soft side edges over its own blurred extension */
 .offer-zoom {
   -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 9%, #000 91%, transparent 100%);
   mask-image: linear-gradient(90deg, transparent 0, #000 9%, #000 91%, transparent 100%);
-}
-
-.offers-viewport[data-layout="stacked"] {
-  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 var(--gutter));
-  mask-image: linear-gradient(90deg, transparent 0, #000 var(--gutter));
 }
 
 /* Short screens: tighten the card body so the tallest package (seven inclusions)
@@ -265,55 +322,52 @@
   }
 }
 
-/* Pinned cuts track: cards dissolve at the leading edge instead of hard-clipping.
-   The trailing edge stays crisp so the tenth card ends fully legible. */
+/* Pinned cuts and gallery tracks: container units size the cards below */
 .cuts-viewport {
   container-type: inline-size;
-  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 var(--gutter));
-  mask-image: linear-gradient(90deg, transparent 0, #000 var(--gutter));
-}
-@media (min-width: 768px) {
-  .cuts-viewport {
-    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 40px);
-    mask-image: linear-gradient(90deg, transparent 0, #000 40px);
-  }
 }
 
-/* Phones: one card in frame with a sliver of the next. From 768px the width is
-   solved from the track viewport so exactly THREE sit inside the shell's content
-   column — container units, so the scrollbar can never push a fourth off-screen. */
-.cuts-card {
-  --cuts-gap: 1rem;
-  flex: none;
-  width: min(84vw, 340px);
+/* One card per screen on phones, exactly THREE inside the shell's content column
+   from 768px — container units, so the scrollbar can never push a fourth in. The
+   slot has that width; the card inside it is also capped by the screen's height,
+   so a short laptop never clips it. */
+.cuts-card,
+.beard-card {
+  width: calc(100cqw - 2 * var(--gutter));
 }
 @media (min-width: 768px) {
-  .cuts-card {
-    --cuts-gap: 1.5rem;
-    width: calc(
-      (
-          100cqw - 2 * max(var(--gutter), (100cqw - 82rem) / 2 + var(--gutter)) - 2 *
-            var(--cuts-gap)
-        ) / 3
-    );
+  .cuts-card,
+  .beard-card {
+    width: calc((100cqw - 2 * max(var(--gutter), (100cqw - 82rem) / 2 + var(--gutter)) - 3rem) / 3);
+  }
+}
+.cuts-card > * {
+  margin-inline: auto;
+  max-width: calc((100svh - var(--nav-h) - 9.5rem) * 0.75);
+}
+/* Phones: room for the counter above the floating call bar as well */
+@media (max-width: 767.98px) {
+  .cuts-card > * {
+    max-width: calc((100svh - var(--nav-h) - 11.5rem) * 0.75);
+  }
+  /* The home page's cuts: the photograph gives up height, never the caption */
+  .cuts-photo {
+    aspect-ratio: auto;
+    height: min(calc((100vw - 2 * var(--gutter)) * 1.25), calc(100svh - var(--nav-h) - 12.5rem));
   }
 }
 
 /* ───────────────────────── Beard page ───────────────────────── */
 
-/* 4:5 style cards in the pinned gallery. Same 3-up / 1-up solve as .cuts-card,
-   but the section title rides inside the pinned frame, so the width is also
-   capped by the viewport's height — the card can never push the counter off a
-   short laptop screen. */
-.beard-card {
-  width: min(84vw, 340px, calc((100svh - var(--nav-h) - 18rem) * 0.8));
+/* 4:5 style cards. The section title rides inside the pinned frame, so more of the
+   screen's height is spoken for. */
+.beard-card > * {
+  margin-inline: auto;
+  max-width: calc((100svh - var(--nav-h) - 21rem) * 0.8);
 }
 @media (min-width: 768px) {
-  .beard-card {
-    width: min(
-      calc((100cqw - 2 * max(var(--gutter), (100cqw - 82rem) / 2 + var(--gutter)) - 3rem) / 3),
-      calc((100svh - var(--nav-h) - 16rem) * 0.8)
-    );
+  .beard-card > * {
+    max-width: calc((100svh - var(--nav-h) - 16rem) * 0.8);
   }
 }
 
@@ -351,7 +405,7 @@
    always fits the pinned frame, but never taller than the landscape photos'
    own ratio (≈1.87:1, 53.5cqw of the card) — they always show whole. */
 .facial-offer-img {
-  height: clamp(96px, min(calc(100svh - 420px), 53.5cqw), 260px);
+  height: clamp(96px, min(calc(100svh - 700px), 53.5cqw), 260px);
 }
 @media (min-width: 768px) {
   .facial-offer-img {
@@ -360,7 +414,16 @@
 }
 @media (min-width: 1024px) {
   .facial-offer-img {
-    height: clamp(150px, min(calc(100svh - 640px), 53.5cqw), 340px);
+    height: clamp(150px, min(calc(100svh - 660px), 53.5cqw), 340px);
+  }
+}
+/* Small laptops: the browser leaves about 650px */
+@media (min-width: 768px) and (max-height: 720px) {
+  .facial-offers-title {
+    font-size: 2.25rem;
+  }
+  .facial-offer-img {
+    height: 118px;
   }
 }
 /* Whole photos: only a whisper of edge fade (the shared 9% would eat hands and devices) */
@@ -373,8 +436,8 @@
     display: none;
   }
 }
-/* Short phones (iPhone SE class): a tighter title and list keep the Call button in frame */
-@media (max-width: 767.98px) and (max-height: 760px) {
+/* Shorter phones: a tighter title and list keep the whole card and the counter in frame */
+@media (max-width: 767.98px) and (max-height: 800px) {
   .facial-offers-eyebrow,
   .facial-offer-meta {
     display: none;
@@ -384,10 +447,20 @@
     font-size: 1.6rem;
   }
   .facial-offer-img {
-    height: clamp(84px, calc(100svh - 470px), 130px);
+    height: clamp(84px, calc(100svh - 620px), 170px);
   }
   .facial-offer-list > li {
     font-size: 12.5px;
+  }
+}
+/* iPhone SE class: the title on one line */
+@media (max-width: 767.98px) and (max-height: 720px) {
+  .facial-offers-title {
+    font-size: clamp(1.05rem, 5vw, 1.3rem);
+    white-space: nowrap;
+  }
+  .facial-offer-img {
+    height: clamp(72px, calc(100svh - 584px), 130px);
   }
 }
 

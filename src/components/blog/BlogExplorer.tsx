@@ -71,7 +71,7 @@ export function BlogExplorer({
         value={query}
         onChange={(e) => setQuery(e.target.value)}
         placeholder="Search blog articles..."
-        className="h-12 w-full rounded-full border border-line bg-white pl-11 pr-4 text-[16px] text-ink outline-none transition-colors placeholder:text-ink-muted focus:border-bronze lg:text-[14.5px]"
+        className="h-12 w-full rounded-full border border-line bg-paper pl-11 pr-4 text-[16px] text-ink outline-none transition-colors placeholder:text-ink-muted focus:border-bronze lg:text-[14.5px]"
       />
     </div>
   );
@@ -98,7 +98,7 @@ export function BlogExplorer({
                 id="blog-category-compact"
                 value={category}
                 onChange={(e) => setCategory(e.target.value as Filter)}
-                className="h-12 w-full appearance-none rounded-full border border-line bg-white pl-5 pr-11 text-[16px] font-medium text-ink outline-none focus:border-bronze"
+                className="h-12 w-full appearance-none rounded-full border border-line bg-paper pl-5 pr-11 text-[16px] font-medium text-ink outline-none focus:border-bronze"
               >
                 {options.map((o) => (
                   <option key={o.id} value={o.id}>
@@ -120,7 +120,7 @@ export function BlogExplorer({
           </p>
 
           {results.length === 0 ? (
-            <div className="mt-5 rounded-[18px] border border-line bg-white/50 px-6 py-10 text-center">
+            <div className="mt-5 rounded-[18px] border border-line bg-paper/50 px-6 py-10 text-center">
               <p className="font-display text-[22px] font-semibold">No articles match that search.</p>
               <p className="mt-2 text-[15px] text-ink-soft">Try a different word, or browse every article.</p>
               <button
@@ -152,14 +152,14 @@ export function BlogExplorer({
         </div>
 
         <div className="mt-10 space-y-6 lg:mt-1">
-          <section aria-labelledby="blog-search-title" className="hidden rounded-[18px] border border-line bg-white/50 p-5 lg:block">
+          <section aria-labelledby="blog-search-title" className="hidden rounded-[18px] border border-line bg-paper/50 p-5 lg:block">
             <h2 id="blog-search-title" className="mb-3.5 font-display text-[21px] font-semibold">
               Search Articles
             </h2>
             {search("blog-search")}
           </section>
 
-          <section aria-labelledby="blog-categories-title" className="hidden rounded-[18px] border border-line bg-white/50 p-5 lg:block">
+          <section aria-labelledby="blog-categories-title" className="hidden rounded-[18px] border border-line bg-paper/50 p-5 lg:block">
             <h2 id="blog-categories-title" className="mb-2 font-display text-[21px] font-semibold">
               Categories
             </h2>

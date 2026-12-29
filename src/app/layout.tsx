@@ -28,9 +28,9 @@ const signature = Mrs_Saint_Delafield({
   preload: false, // footer only: it must not compete with the hero photograph
 });
 
-const title = "Men's Salon in KR Puram | Express Cuts Unisex Salon";
+const title = "Express Cuts Men's Salon in KR Puram, Bengaluru";
 const description =
-  "Men's haircuts and beard grooming at Express Cuts Unisex Salon in KR Puram, Bengaluru. Explore haircuts, facials, hair spa and grooming offers.";
+  "Men's haircuts and beard grooming at Express Cuts Men's Salon in KR Puram, Bengaluru. Explore haircuts, facials, hair spa and grooming offers.";
 
 export const metadata: Metadata = {
   ...(SITE.url ? { metadataBase: new URL(SITE.url) } : {}),
@@ -47,10 +47,10 @@ export const metadata: Metadata = {
     locale: "en_IN",
     images: [
       {
-        url: "/images/hero/home-hero.webp",
-        width: 1733,
-        height: 908,
-        alt: "Inside Express Cuts Unisex Salon in Ayyappa Nagar, KR Puram, Bengaluru",
+        url: "/images/hero/express-cuts-mens-salon-share.jpg",
+        width: 1200,
+        height: 630,
+        alt: "Inside Express Cuts Men's Salon in Ayyappa Nagar, KR Puram, Bengaluru",
       },
     ],
   },
@@ -58,7 +58,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f7f3ee",
+  themeColor: "#f5efe6",
 };
 
 const DIRECTION_CONTRACT = `<!--

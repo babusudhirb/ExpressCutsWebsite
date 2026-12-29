@@ -9,7 +9,7 @@ import { abs, breadcrumbs, businessRef } from "@/lib/schema";
 
 const TITLE = "Men's Grooming Blog: Haircut & Beard Tips | Express Cuts";
 const DESCRIPTION =
-  "Explore practical men's haircut, beard grooming, facial, hair spa and hair colour guides from Express Cuts Unisex Salon in KR Puram, Bengaluru.";
+  "Explore practical men's haircut, beard grooming, facial, hair spa and hair colour guides from Express Cuts Men's Salon in KR Puram, Bengaluru.";
 
 const HERO = {
   src: "/images/offers-2/mens-hair-styling-barber.webp",
@@ -19,7 +19,7 @@ const HERO = {
   position: "50% 74%",
 };
 const SALON = {
-  src: "/images/gallery/express-cuts-salon-gallery-hero-kr-puram.webp",
+  src: "/images/gallery/express-cuts-mens-salon-interior-kr-puram.webp",
   alt: "Reception desk and styling floor inside Express Cuts in KR Puram",
 };
 

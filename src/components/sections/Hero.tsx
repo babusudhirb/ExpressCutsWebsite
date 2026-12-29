@@ -14,10 +14,11 @@ const d = (ms: number) => ({ "--d": ms }) as React.CSSProperties;
 
 /**
  * The supplied photograph is composed for this: a wide frame whose left third is
- * an empty cream field, with the salon under a curved cut-out and the STYLE rail
- * at its right edge. On desktop it fills the whole first screen, anchored right so
- * the rail stays in frame, with a cream scrim over the type. On mobile a crop of
- * the same photograph leads under the copy.
+ * an empty cream field, with the salon inside a gold-edged curve. On desktop it
+ * fills the first screen below the navigation. Its frame starts where the copy's
+ * column does, so at every width the curve begins to the right of the headline and
+ * the reception desk stays in view (geometry in globals.css, under "Hero"). Phones
+ * and tablets have their own photograph and composition.
  */
 export function Hero() {
   return (
@@ -30,33 +31,32 @@ export function Hero() {
       {/* ≥1024px: the approved desktop composition (display: contents keeps its layout identical) */}
       <div className="hidden lg:contents">
       {/* The photograph is the whole screen; the copy sits on its cream field */}
-      <div className="hero-art absolute inset-0 overflow-hidden">
+      <div className="hero-art overflow-hidden">
         <div className="hero-settle absolute inset-0">
           <MediaImage
             /* Below 1024px the browser picks a blank source: phones never fetch this photo */
             skip="(max-width: 1023.98px)"
-            src="/images/hero/home-hero.webp"
-            alt="Inside Express Cuts Unisex Salon in KR Puram — styling chairs, product shelves and the reception desk"
+            src="/images/hero/home-hero-mens-salon-kr-puram.webp"
+            alt="Inside Express Cuts Men's Salon in KR Puram — styling chairs, product shelves and the reception desk"
             fill
             loading="eager"
             fetchPriority="high"
             quality={85}
             sizes="100vw"
-            className="object-cover object-right"
+            className="hero-photo object-cover"
           />
         </div>
-        <div aria-hidden className="hero-scrim absolute inset-0" />
       </div>
 
       <div className="shell relative lg:flex lg:h-full lg:items-center lg:pb-[3vh] lg:pt-[var(--nav-h)]">
-        <div className="relative -mt-10 pb-16 sm:-mt-14 lg:mt-0 lg:max-w-[540px] lg:pb-0">
+        <div className="relative -mt-10 pb-16 sm:-mt-14 lg:mt-0 lg:max-w-[clamp(330px,32vw,470px)] lg:pb-0">
           <p className="hero-rise eyebrow text-ink-muted" style={d(100)}>
             Grooming beyond ordinary
           </p>
 
           <p
             aria-hidden
-            className="mt-5 font-display text-[clamp(3.1rem,6.2vw,5.5rem)] font-semibold leading-[0.98] tracking-[-0.025em] lg:mt-6"
+            className="mt-5 font-display whitespace-nowrap text-[clamp(3.1rem,5vw,5.25rem)] font-semibold leading-[0.98] tracking-[-0.025em] lg:mt-6"
           >
             <span className="hero-line">
               <span style={d(180)}>A Better</span>
@@ -106,7 +106,6 @@ export function Hero() {
                 <span className="tabular font-semibold text-ink">{GOOGLE_RATING.count}</span> Google reviews
               </span>
             </a>
-            <span aria-hidden className="hidden h-6 w-px bg-ink/20 sm:block" />
             <OpenStatus variant="plain" />
           </div>
 

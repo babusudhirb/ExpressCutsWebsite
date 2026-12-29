@@ -46,7 +46,7 @@ export function Navbar() {
       )}
     >
       <nav aria-label="Primary" className="shell flex h-[var(--nav-h)] items-center gap-6 lg:gap-3 xl:gap-6">
-        <Link href="/" aria-label="Express Cuts Unisex Salon — home" className="shrink-0">
+        <Link href="/" aria-label="Express Cuts Men's Salon — home" className="shrink-0">
           <Wordmark />
         </Link>
 

@@ -5,10 +5,21 @@ import { motion } from "motion/react";
 import { Crown } from "lucide-react";
 import { waFor2, KINGS_CHAIN, type Offer2 } from "@/data/offers-2";
 import { CallBtn2, WaBtn2 } from "@/components/offer-card/actions";
-import { Includes, Price, card2Variants, rise, settle } from "@/components/offer-card/OfferCard2";
+import { Includes, OfferCard2, Price, card2Variants, rise, settle } from "@/components/offer-card/OfferCard2";
 
-/** The offer card itself is shared with the homepage — see components/offer-card */
-export { OfferCard2 as Card2 } from "@/components/offer-card/OfferCard2";
+/**
+ * The offer card itself is shared with the homepage — see components/offer-card.
+ * `still` is for a card on a pinned stage: it is complete from the start, because
+ * the stage does the moving and a second entrance would only show it half-drawn.
+ */
+export function Card2({ still = false, ...card }: React.ComponentProps<typeof OfferCard2> & { still?: boolean }) {
+  if (!still) return <OfferCard2 {...card} />;
+  return (
+    <motion.div initial={false} animate="show" className="flex h-full w-full items-center">
+      <OfferCard2 {...card} />
+    </motion.div>
+  );
+}
 
 /** The King's Ritual: photograph left, content right, with the service chain beside it. */
 export function KingsCard2({ offer }: { offer: Offer2 }) {
@@ -17,9 +28,9 @@ export function KingsCard2({ offer }: { offer: Offer2 }) {
       <motion.article
         variants={card2Variants}
         aria-labelledby={`o2-${offer.id}`}
-        className="flex flex-1 flex-col gap-0 rounded-[12px] bg-white p-3 shadow-[0_22px_44px_-24px_rgb(0_0_0/0.75)] sm:flex-row sm:gap-4"
+        className="flex flex-1 flex-col gap-0 rounded-[12px] bg-paper p-3 shadow-[0_22px_44px_-24px_rgb(0_0_0/0.75)] sm:flex-row sm:gap-4"
       >
-        <div className="relative aspect-[4/3] w-full shrink-0 overflow-hidden rounded-[9px] bg-[#1a1612] sm:aspect-auto sm:w-[46%]">
+        <div className="relative aspect-[4/3] w-full shrink-0 overflow-hidden rounded-[9px] bg-[#29241f] sm:aspect-auto sm:w-[46%]">
           <motion.div variants={settle} className="absolute inset-0">
             <Image
               src={offer.image}
@@ -45,7 +56,7 @@ export function KingsCard2({ offer }: { offer: Offer2 }) {
           <motion.h3
             variants={rise}
             id={`o2-${offer.id}`}
-            className="mt-2.5 font-[family-name:var(--font-o2-serif)] text-[clamp(20px,2.2vw,26px)] font-semibold leading-tight text-[#1a1612]"
+            className="mt-2.5 font-[family-name:var(--font-o2-serif)] text-[clamp(20px,2.2vw,26px)] font-semibold leading-tight text-[#29241f]"
           >
             {offer.name}
           </motion.h3>

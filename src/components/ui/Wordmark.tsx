@@ -17,7 +17,7 @@ export function Wordmark({ tone = "dark", className }: { tone?: "dark" | "light"
           tone === "dark" ? "text-ink-muted" : "text-ivory-muted",
         )}
       >
-        Unisex Salon
+        Men&rsquo;s Salon
       </span>
     </span>
   );

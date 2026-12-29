@@ -34,7 +34,7 @@ function Badge({ children, className }: { children: React.ReactNode; className?:
   return (
     <span
       className={cn(
-        "absolute top-3 rounded-[6px] bg-[#1a1612]/90 px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-[0.08em] text-[#e6c79a] backdrop-blur-[2px]",
+        "absolute top-3 rounded-[6px] bg-[#29241f]/90 px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-[0.08em] text-[#e6c79a] backdrop-blur-[2px]",
         className,
       )}
     >
@@ -59,12 +59,12 @@ export function Price({
       <span className="sr-only">Offer price</span>
       <span
         className={cn(
-          "tabular font-extrabold leading-none tracking-[-0.03em] text-[#d91f1f]",
+          "tabular font-extrabold leading-none tracking-[-0.03em] text-[#b3283c]",
           big ? "text-[clamp(32px,3.4vw,40px)]" : "text-[clamp(26px,2.2vw,32px)]",
         )}
       >
         {offer.priceNote && (
-          <span className="mr-1.5 align-middle text-[14px] font-semibold text-[#4a423b]">{offer.priceNote}</span>
+          <span className="mr-1.5 align-middle text-[14px] font-semibold text-[#4f463e]">{offer.priceNote}</span>
         )}
         {inr2(offer.price)}
       </span>
@@ -88,7 +88,7 @@ export function Description({ lines }: { lines: string[] }) {
   return (
     <motion.div variants={rise} className="mt-3 space-y-1.5">
       {lines.map((line) => (
-        <p key={line} className="text-[13px] leading-[1.35] text-[#4a423b]">
+        <p key={line} className="text-[13px] leading-[1.35] text-[#4f463e]">
           {line}
         </p>
       ))}
@@ -100,7 +100,7 @@ export function Includes({ items, columns }: { items: string[]; columns: boolean
   return (
     <motion.ul variants={rise} className={cn("mt-3 gap-x-6 gap-y-1.5", columns ? "grid grid-cols-2" : "space-y-1.5")}>
       {items.map((item) => (
-        <li key={item} className="flex items-start gap-2 text-[13px] leading-[1.35] text-[#4a423b]">
+        <li key={item} className="flex items-start gap-2 text-[13px] leading-[1.35] text-[#4f463e]">
           <Check aria-hidden className="mt-[3px] size-3 shrink-0 text-[#b0834f]" strokeWidth={2.8} />
           {item}
         </li>
@@ -126,17 +126,20 @@ export function OfferCard2({
   sizes = "(min-width: 1024px) 460px, 88vw",
   mediaCap = "lg",
   showSaving = true,
+  eager = false,
 }: {
   offer: OfferCardItem;
   sizes?: string;
   mediaCap?: "lg" | "all";
   /** Off where no saving is published (the homepage services) */
   showSaving?: boolean;
+  /** Load the photograph now: set by a pinned stage once the page is near it */
+  eager?: boolean;
 }) {
   /* An offer whose card is finished artwork is drawn from that file — see
      ./PosterCard2. Keyed off the record, not the id, so the services section
      (whose ids are the same three words) keeps its built cards. */
-  if (offer.poster) return <PosterCard2 offer={offer} sizes={sizes} />;
+  if (offer.poster) return <PosterCard2 offer={offer} sizes={sizes} eager={eager} />;
 
   /* Classic and Premium are art-directed as full panels — see ./PanelCard2.
      Dispatching here is what keeps the homepage and the offers page identical. */
@@ -146,11 +149,11 @@ export function OfferCard2({
     <motion.article
       variants={card2Variants}
       aria-labelledby={`o2-${offer.id}`}
-      className="flex h-full flex-col rounded-[12px] bg-white p-3 font-[family-name:var(--font-o2-sans)] shadow-[0_18px_34px_-22px_rgb(0_0_0/0.6)]"
+      className="flex h-full flex-col rounded-[12px] bg-paper p-3 font-[family-name:var(--font-o2-sans)] shadow-[0_18px_34px_-22px_rgb(0_0_0/0.6)]"
     >
       <div
         className={cn(
-          "relative aspect-[4/3] w-full overflow-hidden rounded-[9px] bg-[#1a1612]",
+          "relative aspect-[4/3] w-full overflow-hidden rounded-[9px] bg-[#29241f]",
           mediaCap === "all" ? "max-h-[var(--offer2-img-max,none)]" : "max-lg:max-h-none lg:max-h-[var(--offer2-img-max,280px)]",
         )}
       >
@@ -159,7 +162,7 @@ export function OfferCard2({
             src={offer.image}
             alt={offer.alt}
             fill
-            loading="lazy"
+            loading={eager ? "eager" : "lazy"}
             sizes={sizes}
             className="object-cover"
             style={{
@@ -179,7 +182,7 @@ export function OfferCard2({
         <motion.h3
           variants={rise}
           id={`o2-${offer.id}`}
-          className="font-[family-name:var(--font-o2-serif)] text-[clamp(17px,1.5vw,20px)] font-semibold leading-tight text-[#1a1612]"
+          className="font-[family-name:var(--font-o2-serif)] text-[clamp(17px,1.5vw,20px)] font-semibold leading-tight text-[#29241f]"
         >
           {offer.name}
         </motion.h3>

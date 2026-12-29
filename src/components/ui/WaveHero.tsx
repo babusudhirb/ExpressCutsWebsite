@@ -11,7 +11,7 @@ export function Wave({ className }: { className?: string }) {
 }
 
 /**
- * The dark editorial hero of the Blog and FAQ pages. From 1024px the photograph
+ * The dark editorial hero of the Blog, FAQ and Gallery pages. From 1024px the photograph
  * fills the right two thirds and dissolves into the night ground under the type;
  * below that it leads, full width, with the copy stacked beneath it.
  */
@@ -20,18 +20,28 @@ export function WaveHero({
   title,
   copy,
   image,
+  tall = false,
+  waveClassName = "text-hero-mobile",
+  children,
 }: {
   eyebrow: string;
   /** One entry per line of the headline */
-  title: string[];
+  title: React.ReactNode[];
   copy: string;
   image: { src: string; alt: string; position: string };
+  /** More room for the photograph, where the photograph is the point */
+  tall?: boolean;
+  /** The colour of the section below, as a text colour */
+  waveClassName?: string;
+  /** Under the copy */
+  children?: React.ReactNode;
 }) {
+  const height = tall ? "lg:min-h-[clamp(470px,68svh,640px)]" : "lg:min-h-[400px] xl:min-h-[430px]";
   return (
     <section
       id="hero"
       aria-labelledby="page-title"
-      className="relative isolate overflow-hidden bg-night text-ivory lg:min-h-[400px] xl:min-h-[430px]"
+      className={cn("relative isolate overflow-hidden bg-night text-ivory", height)}
     >
       <div className="relative aspect-[3/2] w-full sm:aspect-[2/1] lg:absolute lg:inset-y-0 lg:right-0 lg:aspect-auto lg:w-[68%]">
         <Image
@@ -51,7 +61,7 @@ export function WaveHero({
         />
       </div>
 
-      <div className="shell relative z-10 pb-20 pt-3 sm:pb-24 lg:flex lg:min-h-[400px] lg:flex-col lg:justify-center lg:pb-24 lg:pt-10 xl:min-h-[430px]">
+      <div className={cn("shell relative z-10 pb-20 pt-3 sm:pb-24 lg:flex lg:flex-col lg:justify-center lg:pb-24 lg:pt-10", height)}>
         <div className="lg:max-w-[560px]">
           <p className="eyebrow flex items-center gap-3 text-[13px] text-gold">
             <span aria-hidden className="h-px w-8 shrink-0 bg-gold" />
@@ -61,17 +71,18 @@ export function WaveHero({
             id="page-title"
             className="mt-4 font-display text-[clamp(2.05rem,8.7vw,3.6rem)] font-semibold leading-[1.08] tracking-[-0.015em] lg:text-[clamp(2.9rem,4.2vw,3.6rem)]"
           >
-            {title.map((line) => (
-              <span key={line} className="block">
+            {title.map((line, i) => (
+              <span key={i} className="block">
                 {line}{" "}
               </span>
             ))}
           </h1>
           <p className="mt-4 max-w-[46ch] text-[16px] leading-[1.55] text-ivory-soft sm:text-[17px]">{copy}</p>
+          {children}
         </div>
       </div>
 
-      <Wave className="absolute inset-x-0 -bottom-px z-10 h-[34px] text-hero-mobile sm:h-[52px]" />
+      <Wave className={cn("absolute inset-x-0 -bottom-px z-10 h-[34px] sm:h-[52px]", waveClassName)} />
     </section>
   );
 }

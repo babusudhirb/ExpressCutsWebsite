@@ -21,13 +21,13 @@ export function MobileBar2() {
       aria-hidden={hidden}
       inert={hidden}
       className={cn(
-        "fixed inset-x-0 bottom-0 z-50 flex items-center gap-2.5 border-t border-[#1a1612]/10 bg-white px-3.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] pt-2.5 shadow-[0_-10px_30px_-18px_rgb(0_0_0/0.5)] transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] sm:hidden",
+        "fixed inset-x-0 bottom-0 z-50 flex items-center gap-2.5 border-t border-[#29241f]/10 bg-paper px-3.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] pt-2.5 shadow-[0_-10px_30px_-18px_rgb(0_0_0/0.5)] transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] sm:hidden",
         hidden ? "pointer-events-none translate-y-full opacity-0" : "translate-y-0 opacity-100",
       )}
     >
-      <p className="shrink-0 border-r border-[#1a1612]/10 pr-3 text-[11.5px] leading-tight text-[#6b625a]">
+      <p className="shrink-0 border-r border-[#29241f]/10 pr-3 text-[11.5px] leading-tight text-[#6b625a]">
         Haircut
-        <span className="tabular block text-[21px] font-extrabold leading-none text-[#1a1612]">
+        <span className="tabular block text-[21px] font-extrabold leading-none text-[#29241f]">
           {inr2(haircut.price)}
         </span>
       </p>

@@ -23,8 +23,8 @@ const SIZES = {
 
 type Size = keyof typeof SIZES;
 
-export const BROWN = "bg-[linear-gradient(180deg,#a57a4d,#7a5230)] text-white shadow-[0_8px_18px_-10px_rgb(122_82_48/0.9)]";
-export const GREEN = "bg-[#1FA855] text-white shadow-[0_8px_18px_-10px_rgb(31_168_85/0.9)] hover:bg-[#178a45]";
+export const BROWN = "bg-[linear-gradient(180deg,#9a744c,#76522f)] text-white shadow-[0_8px_18px_-10px_rgb(122_82_48/0.7)]";
+export const GREEN = "bg-[#2f7d57] text-white shadow-[0_8px_18px_-10px_rgb(47_125_87/0.7)] hover:bg-[#286c4b]";
 
 export function CallBtn2({
   size = "md",

@@ -11,20 +11,20 @@ import type { Faq } from "./faq";
 const img = (name: string) => `/images/our-story/${name}.webp`;
 
 export const STORY_HERO = {
-  src: img("express-cuts-salon-interior-kr-puram"),
+  src: "/images/gallery/express-cuts-mens-salon-interior-kr-puram.webp",
   width: 1448,
   height: 1086,
-  alt: "Inside Express Cuts Unisex Salon in Ayyappa Nagar, KR Puram — styling chairs, mirrors and the reception desk",
+  alt: "Inside Express Cuts Men's Salon in Ayyappa Nagar, KR Puram — styling chairs, mirrors and the reception desk",
 };
 
 export const STORY_BODY =
-  "Express Cuts Unisex Salon was established in 2021 with a simple idea: men's grooming should be professional, approachable and easy to make part of everyday life. From a fresh haircut and beard trim to facial treatments, hair spa, hair color and complete grooming, Express Cuts brings multiple grooming services together under one roof in KR Puram, Bengaluru.";
+  "Express Cuts Men's Salon was established in 2021 with a simple idea: men's grooming should be professional, approachable and easy to make part of everyday life. From a fresh haircut and beard trim to facial treatments, hair spa, hair color and complete grooming, Express Cuts brings multiple grooming services together under one roof in KR Puram, Bengaluru.";
 
 export const STORY_IMAGE = {
   src: img("express-cuts-salon-styling-stations-kr-puram"),
   width: 900,
   height: 664,
-  alt: "Styling stations and mirrors at Express Cuts Unisex Salon in Krishnarajapuram, Bengaluru",
+  alt: "Styling stations and mirrors at Express Cuts Men's Salon in Krishnarajapuram, Bengaluru",
 };
 
 /** Owner-supplied milestones only — nothing else is invented */
@@ -126,31 +126,31 @@ export const BRANDS = ["L'Oréal", "Schwarzkopf", "Streax", "VLCC", "Tenax"];
 export const GALLERY = [
   {
     src: img("express-cuts-salon-exterior-kr-puram"),
-    alt: "Express Cuts Unisex Salon storefront lit up at night on Ayyappa Nagar Main Rd, KR Puram",
+    alt: "Express Cuts Men's Salon storefront lit up at night on Ayyappa Nagar Main Rd, KR Puram",
     width: 900,
     height: 405,
   },
   {
     src: img("express-cuts-salon-reception-ayyappa-nagar"),
-    alt: "Reception desk inside Express Cuts Unisex Salon in Krishnarajapuram, Bengaluru",
+    alt: "Reception desk inside Express Cuts Men's Salon in Krishnarajapuram, Bengaluru",
     width: 900,
     height: 1080,
   },
   {
-    src: img("express-cuts-salon-styling-floor-kr-puram"),
+    src: "/images/gallery/express-cuts-mens-salon-interior-kr-puram.webp",
     alt: "Styling chairs and product shelves on the salon floor at Express Cuts, KR Puram",
-    width: 900,
-    height: 675,
+    width: 1448,
+    height: 1086,
   },
   {
     src: img("express-cuts-salon-wash-area-kr-puram"),
-    alt: "Hair wash station and grooming area at Express Cuts Unisex Salon near Hoodi",
+    alt: "Hair wash station and grooming area at Express Cuts Men's Salon near Hoodi",
     width: 900,
     height: 675,
   },
   {
     src: img("express-cuts-salon-styling-stations-kr-puram"),
-    alt: "Row of mirrors and grooming stations at Express Cuts Unisex Salon, Bengaluru",
+    alt: "Row of mirrors and grooming stations at Express Cuts Men's Salon, Bengaluru",
     width: 900,
     height: 664,
   },
@@ -161,8 +161,8 @@ export const STORY_REVIEWERS = ["Kiran Kumar", "Darshancn Darshan", "Vinay K"];
 
 export const STORY_FAQS: Faq[] = [
   {
-    q: "Is Express Cuts only for men?",
-    a: ["Express Cuts is a unisex salon and provides men's grooming services."],
+    q: "Is Express Cuts a men's salon?",
+    a: ["Yes. Express Cuts is a men's salon in KR Puram, Bengaluru."],
   },
   {
     q: "Do I need an appointment?",

@@ -206,11 +206,11 @@ export function PanelCard2({
     <motion.article
       variants={card2Variants}
       aria-labelledby={`o2-${offer.id}`}
-      className="@container flex h-full flex-col rounded-[12px] bg-white p-3 font-[family-name:var(--font-o2-sans)] shadow-[0_18px_34px_-22px_rgb(0_0_0/0.6)]"
+      className="@container flex h-full flex-col rounded-[12px] bg-paper p-3 font-[family-name:var(--font-o2-sans)] shadow-[0_18px_34px_-22px_rgb(0_0_0/0.6)]"
     >
       <div
         className={cn(
-          "relative aspect-[1.55/1] w-full shrink-0 overflow-hidden rounded-[9px] bg-[#1a1612]",
+          "relative aspect-[1.55/1] w-full shrink-0 overflow-hidden rounded-[9px] bg-[#29241f]",
           /* the one full-width single-card band: a touch wider, so the card
              keeps the exact height it has today even at that size */
           "@min-[600px]:aspect-[1.58/1]",
@@ -236,13 +236,13 @@ export function PanelCard2({
         </motion.div>
 
         {offer.number && (
-          <span className="tabular absolute left-[2.6cqw] top-[2.6cqw] rounded-[6px] bg-[#1a1612]/90 px-[2.2cqw] py-[1.3cqw] text-[clamp(9px,2.7cqw,12px)] font-bold uppercase tracking-[0.06em] text-[#e6c79a] backdrop-blur-[2px]">
+          <span className="tabular absolute left-[2.6cqw] top-[2.6cqw] rounded-[6px] bg-[#29241f]/90 px-[2.2cqw] py-[1.3cqw] text-[clamp(9px,2.7cqw,12px)] font-bold uppercase tracking-[0.06em] text-[#e6c79a] backdrop-blur-[2px]">
             {offer.number}
           </span>
         )}
 
         {offer.badge && (
-          <span className="absolute right-[2.6cqw] top-[2.6cqw] inline-flex items-center gap-[1.4cqw] rounded-full border border-[#c9a15c] bg-[#1a1612]/92 px-[3cqw] py-[1.5cqw] text-[clamp(8px,2.8cqw,12px)] font-bold uppercase tracking-[0.1em] text-[#f0dcb8] backdrop-blur-[2px]">
+          <span className="absolute right-[2.6cqw] top-[2.6cqw] inline-flex items-center gap-[1.4cqw] rounded-full border border-[#c9a15c] bg-[#29241f]/92 px-[3cqw] py-[1.5cqw] text-[clamp(8px,2.8cqw,12px)] font-bold uppercase tracking-[0.1em] text-[#f0dcb8] backdrop-blur-[2px]">
             <Crown aria-hidden className="size-[clamp(10px,3.4cqw,15px)] text-[#e3bd7e]" fill="currentColor" strokeWidth={1.4} />
             {offer.badge}
           </span>
@@ -255,7 +255,7 @@ export function PanelCard2({
           id={`o2-${offer.id}`}
           className={cn(
             TITLE,
-            "mt-[3.6cqw] font-[family-name:var(--font-o2-serif)] font-bold leading-[0.92] tracking-[-0.015em] text-[#1a1612]",
+            "mt-[3.6cqw] font-[family-name:var(--font-o2-serif)] font-bold leading-[0.92] tracking-[-0.015em] text-[#29241f]",
           )}
         >
           {head} {tail && <span className="text-[#a9733a]">{tail}</span>}
@@ -272,7 +272,7 @@ export function PanelCard2({
           <span aria-hidden className={cn(SMALL, "font-semibold uppercase tracking-[0.06em] text-[#6b4a28]")}>
             Only
           </span>
-          <span className={cn(PRICE, "tabular font-extrabold leading-[0.78] tracking-[-0.035em] text-[#d91f1f]")}>
+          <span className={cn(PRICE, "tabular font-extrabold leading-[0.78] tracking-[-0.035em] text-[#b3283c]")}>
             {inr2(offer.price)}
           </span>
           {offer.wasPrice && (

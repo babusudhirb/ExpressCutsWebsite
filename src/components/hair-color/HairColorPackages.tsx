@@ -22,7 +22,7 @@ export function HairColorPackages() {
     >
       <div className="shell grid gap-8 lg:grid-cols-[minmax(300px,0.92fr)_minmax(0,2.5fr)] lg:items-center lg:gap-10">
         <Reveal>
-          <Eyebrow className="text-champagne">Featured Hair Color Packages</Eyebrow>
+          <Eyebrow className="text-gold!">Featured Hair Color Packages</Eyebrow>
           <h2
             id="color-packages-title"
             className="mt-3 font-display text-[clamp(1.8rem,2.9vw,2.4rem)] font-semibold leading-[1.04] tracking-[-0.015em]"

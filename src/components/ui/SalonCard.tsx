@@ -22,7 +22,7 @@ export function SalonCard({
   className?: string;
 }) {
   return (
-    <aside className={cn("overflow-hidden rounded-[18px] border border-line bg-white/60", className)}>
+    <aside className={cn("overflow-hidden rounded-[18px] border border-line bg-paper/60", className)}>
       <div className="relative aspect-[3/2] w-full">
         <Image src={image.src} alt={image.alt} fill sizes="(min-width: 1024px) 320px, 92vw" className="object-cover" />
       </div>

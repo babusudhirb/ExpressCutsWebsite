@@ -1,9 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { motion, type MotionValue } from "motion/react";
 import { BEARD_STYLES, type BeardStyle } from "@/data/beard";
-import { PinnedGallery } from "@/components/motion/PinnedGallery";
+import { PinnedGallery, type GalleryItemRender } from "@/components/motion/PinnedGallery";
 import { waLink } from "@/lib/site";
 import { MessageCircle } from "lucide-react";
 
@@ -16,16 +15,20 @@ export function BeardStyles() {
         label="Beard styles"
         tone="dark"
         count={BEARD_STYLES.length}
+        perView={{ base: 1, md: 3 }}
         cardClassName="beard-card"
         gridClassName="sm:grid-cols-2 lg:grid-cols-3"
         header={<Header />}
-        renderItem={({ index, imageX, eager }) => (
-          <StyleCard style={BEARD_STYLES[index]} imageX={imageX} eager={eager} />
-        )}
+        renderItem={renderStyle}
       />
     </section>
   );
 }
+
+/* Module-level, so the gallery's cards keep their identity between renders */
+const renderStyle: GalleryItemRender = ({ index, eager }) => (
+  <StyleCard key={BEARD_STYLES[index].name} style={BEARD_STYLES[index]} eager={eager} />
+);
 
 function Header() {
   return (
@@ -46,12 +49,11 @@ function Header() {
   );
 }
 
-function StyleCard({ style, imageX, eager }: { style: BeardStyle; imageX?: MotionValue<string>; eager: boolean }) {
+function StyleCard({ style, eager }: { style: BeardStyle; eager: boolean }) {
   return (
     <figure className="group relative aspect-[4/5] overflow-hidden rounded-[18px] bg-night ring-1 ring-ivory/10 transition-shadow duration-500 ease-editorial hover:shadow-float">
-      {/* Hover zoom and scroll drift live on separate frames — one inline transform would erase the other */}
       <div className="absolute inset-0 transition-transform duration-[1400ms] ease-editorial group-hover:scale-[1.05]">
-        <motion.div style={{ x: imageX }} className="absolute inset-[-4%]">
+        <div className="absolute inset-[-4%]">
           <Image
             src={style.image}
             alt={style.alt}
@@ -65,7 +67,7 @@ function StyleCard({ style, imageX, eager }: { style: BeardStyle; imageX?: Motio
               transformOrigin: style.focus.origin,
             }}
           />
-        </motion.div>
+        </div>
       </div>
 
       <div

@@ -56,6 +56,7 @@ function ButtonFace({
   right,
   top,
   bottom,
+  eager,
 }: {
   art: string;
   sizes: string;
@@ -63,6 +64,7 @@ function ButtonFace({
   right: number;
   top: number;
   bottom: number;
+  eager: boolean;
 }) {
   const w = right - left;
   const h = bottom - top;
@@ -78,7 +80,7 @@ function ButtonFace({
           top: `${((-top / h) * 100).toFixed(3)}%`,
         }}
       >
-        <Image src={art} alt="" fill sizes={sizes} className="object-cover" />
+        <Image src={art} alt="" fill loading={eager ? "eager" : "lazy"} sizes={sizes} className="object-cover" />
       </span>
     </span>
   );
@@ -87,9 +89,12 @@ function ButtonFace({
 export function PosterCard2({
   offer,
   sizes = "(min-width: 1024px) 460px, 88vw",
+  eager = false,
 }: {
   offer: OfferCardItem;
   sizes?: string;
+  /** Load now: a pinned stage clips its waiting cards, so the browser cannot see them coming */
+  eager?: boolean;
 }) {
   const art = offer.poster;
   if (!art) return null;
@@ -110,15 +115,15 @@ export function PosterCard2({
       aria-labelledby={`o2-${offer.id}`}
       /* Width-driven, so the 2:3 of the artwork is what sets the height. The cap
          is the tallest a card may be before a pinned band would have to clip it;
-         it only ever binds on the one full-width band, and capping the width
+         each pinned host sets it as `--card-max-h`, and capping the width
          (rather than the height) is what keeps the picture from being squashed. */
-      className="relative mx-auto aspect-[2/3] h-auto w-full max-w-[min(100%,calc((100svh-var(--nav-h)-58px)/1.5))] overflow-hidden rounded-[12px]"
+      className="relative mx-auto aspect-[2/3] h-auto w-full max-w-[min(100%,calc(var(--card-max-h,100svh-var(--nav-h)-58px)/1.5))] overflow-hidden rounded-[12px]"
     >
       <Image
         src={art.src}
         alt=""
         fill
-        loading="lazy"
+        loading={eager ? "eager" : "lazy"}
         sizes={sizes}
         className="object-cover"
         /* The frame and the artwork are both 2:3, so nothing is cropped or stretched */
@@ -137,7 +142,7 @@ export function PosterCard2({
         className={CTA}
         style={hit(callLeft, callRight)}
       >
-        <ButtonFace art={art.src} sizes={sizes} left={callLeft} right={callRight} top={art.ctaTop} bottom={art.ctaBottom} />
+        <ButtonFace art={art.src} sizes={sizes} left={callLeft} right={callRight} top={art.ctaTop} bottom={art.ctaBottom} eager={eager} />
       </a>
       <a
         href={waFor2(offer)}
@@ -148,7 +153,7 @@ export function PosterCard2({
         className={CTA}
         style={hit(waLeft, waRight)}
       >
-        <ButtonFace art={art.src} sizes={sizes} left={waLeft} right={waRight} top={art.ctaTop} bottom={art.ctaBottom} />
+        <ButtonFace art={art.src} sizes={sizes} left={waLeft} right={waRight} top={art.ctaTop} bottom={art.ctaBottom} eager={eager} />
       </a>
     </motion.article>
   );

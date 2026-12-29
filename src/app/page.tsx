@@ -3,7 +3,6 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { StickyCTA } from "@/components/layout/StickyCTA";
 import { Hero } from "@/components/sections/Hero";
-import { TrustStrip } from "@/components/sections/TrustStrip";
 import { PopularServices } from "@/components/sections/PopularServices";
 import { ServicesSection } from "@/components/sections/ServicesSection";
 import { OffersSection } from "@/components/offers/OffersSection";
@@ -35,7 +34,6 @@ export default function Home() {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(SCHEMA).replace(/</g, "\u003c") }}
         />
         <Hero />
-        <TrustStrip />
         <PopularServices />
         <ServicesSection />
         {/* Stable hook for StickyCTA: the offers layout swaps after hydration */}

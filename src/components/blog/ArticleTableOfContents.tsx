@@ -22,7 +22,7 @@ function Links({ headings }: { headings: Heading[] }) {
 export function ArticleTableOfContents({ headings }: { headings: Heading[] }) {
   return (
     <>
-      <details className="group rounded-[14px] border border-line bg-white/50 lg:hidden">
+      <details className="group rounded-[14px] border border-line bg-paper/50 lg:hidden">
         <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between px-4 text-[15px] font-semibold [&::-webkit-details-marker]:hidden">
           In this article
           <ChevronDown aria-hidden className="size-5 transition-transform group-open:rotate-180" strokeWidth={1.7} />

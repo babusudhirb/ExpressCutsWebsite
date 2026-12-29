@@ -38,7 +38,7 @@ export function BeardFit() {
               className="border-b border-ink/15 py-6 sm:pr-6 lg:border-b-0 lg:border-r lg:px-5 lg:py-7 lg:first:pl-0 lg:last:border-r-0"
             >
               <Reveal delay={i * 0.05}>
-                <p className="font-display text-[28px] font-semibold leading-none text-champagne">
+                <p className="font-display text-[28px] font-semibold leading-none text-bronze">
                   {String(i + 1).padStart(2, "0")}
                 </p>
                 <h3 className="mt-4 text-[16px] font-semibold leading-tight text-ink">{factor.title}</h3>

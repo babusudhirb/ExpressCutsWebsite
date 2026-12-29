@@ -32,7 +32,7 @@ function ReadMore({ post }: { post: PostCard }) {
 /** A grid card: photograph, category, title, excerpt, date. Also used under an article. */
 export function ArticleCard({ post, className }: { post: PostCard; className?: string }) {
   return (
-    <article className={cn("flex flex-col rounded-[18px] border border-line bg-white/50 p-2.5", className)}>
+    <article className={cn("flex flex-col rounded-[18px] border border-line bg-paper/50 p-2.5", className)}>
       <div className="relative">
         <Link href={`/blog/${post.slug}`} tabIndex={-1} aria-hidden className="relative block aspect-[3/2] overflow-hidden rounded-[13px]">
           <Image
@@ -67,7 +67,7 @@ export function ArticleCard({ post, className }: { post: PostCard; className?: s
 /** The lead article: photograph on one side, the copy on the other */
 export function FeaturedArticle({ post }: { post: PostCard }) {
   return (
-    <article className="grid overflow-hidden rounded-[18px] border border-line bg-white/50 sm:grid-cols-[47%_1fr]">
+    <article className="grid overflow-hidden rounded-[18px] border border-line bg-paper/50 sm:grid-cols-[47%_1fr]">
       <Link href={`/blog/${post.slug}`} tabIndex={-1} aria-hidden className="relative block aspect-[3/2] sm:aspect-auto sm:min-h-[280px]">
         <Image
           src={post.image.src}

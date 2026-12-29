@@ -62,12 +62,12 @@ const combos = SECTIONS_2.flatMap((s) => s.offers).filter((o) => /Combo|Ritual/.
 export const FAQ_ITEMS: FaqItem[] = [
   /* ── General ── */
   {
-    id: "unisex",
+    id: "mens-salon",
     category: "general",
-    q: "Is Express Cuts a unisex salon?",
+    q: "Is Express Cuts a men's salon?",
     a: [
-      "Yes. Express Cuts is a unisex salon in KR Puram, Bengaluru.",
-      `The services on this website focus on men's grooming. To ask about a specific service, message the salon on ${WHATSAPP} or call ${CALL}.`,
+      "Yes. Express Cuts is a men's salon in KR Puram, Bengaluru.",
+      `Our services cover haircuts, beard grooming, facials, hair spa and hair colour. To ask about a specific service, message the salon on ${WHATSAPP} or call ${CALL}.`,
     ],
     related: ["located", "contact", "packages"],
   },

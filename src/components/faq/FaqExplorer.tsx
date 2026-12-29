@@ -124,7 +124,7 @@ export function FaqExplorer({
             <h2 id="faq-browse" className="mb-3 px-3 font-display text-[24px] font-semibold">
               Browse FAQs
             </h2>
-            <ul className="rounded-[16px] border border-line bg-white/50 p-1.5">
+            <ul className="rounded-[16px] border border-line bg-paper/50 p-1.5">
               {options.map(({ id, label }) => {
                 const Icon = ICONS[id];
                 const on = category === id;
@@ -187,7 +187,7 @@ export function FaqExplorer({
                   setTrail(null);
                 }}
                 placeholder="Search questions..."
-                className="h-12 w-full rounded-full border border-line bg-white pl-11 pr-4 text-[16px] text-ink outline-none transition-colors placeholder:text-ink-muted focus:border-bronze"
+                className="h-12 w-full rounded-full border border-line bg-paper pl-11 pr-4 text-[16px] text-ink outline-none transition-colors placeholder:text-ink-muted focus:border-bronze"
               />
             </div>
             <div className="relative lg:hidden">
@@ -198,7 +198,7 @@ export function FaqExplorer({
                 id="faq-category"
                 value={category}
                 onChange={(e) => choose(e.target.value as Filter)}
-                className="h-12 w-full appearance-none rounded-full border border-line bg-white pl-5 pr-11 text-[16px] font-medium text-ink outline-none focus:border-bronze"
+                className="h-12 w-full appearance-none rounded-full border border-line bg-paper pl-5 pr-11 text-[16px] font-medium text-ink outline-none focus:border-bronze"
               >
                 {options.map(({ id, label }) => (
                   <option key={id} value={id}>
@@ -215,7 +215,7 @@ export function FaqExplorer({
           </p>
 
           {matches.size === 0 && (
-            <div className="mt-5 rounded-[18px] border border-line bg-white/50 px-6 py-9 text-center">
+            <div className="mt-5 rounded-[18px] border border-line bg-paper/50 px-6 py-9 text-center">
               <p className="font-display text-[22px] font-semibold">No matching questions found</p>
               <p className="mt-2 text-[15px] text-ink-soft">Try another word, or ask the team directly on WhatsApp.</p>
               <WaBtn2
@@ -245,7 +245,7 @@ export function FaqExplorer({
                         hidden={!matches.has(item.id)}
                         /* The first answer starts open, as in the reference */
                         open={group.id === categories[0].id && i === 0 ? true : undefined}
-                        className={cn(ANCHOR, "group rounded-[14px] border border-line bg-white/50 open:bg-white/70")}
+                        className={cn(ANCHOR, "group rounded-[14px] border border-line bg-paper/50 open:bg-paper/70")}
                       >
                         <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 rounded-[14px] px-4 py-3 font-display text-[18.5px] font-semibold leading-[1.25] transition-colors group-open:bg-cream/50 sm:px-5 sm:text-[20px] [&::-webkit-details-marker]:hidden">
                           {item.q}

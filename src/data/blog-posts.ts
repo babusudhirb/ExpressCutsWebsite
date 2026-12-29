@@ -701,17 +701,17 @@ export const BLOG_POSTS: BlogPost[] = [
     excerpt:
       "Where to find us, when we are open, whether to walk in or message first, and how to get the most from your first appointment.",
     category: "salon",
-    keywords: ["Express Cuts KR Puram", "salon in Ayyappa Nagar", "unisex salon KR Puram", "salon near Hoodi Circle"],
+    keywords: ["Express Cuts KR Puram", "salon in Ayyappa Nagar", "men's salon KR Puram", "salon near Hoodi Circle"],
     published: LAUNCH,
     image: {
-      src: "/images/gallery/express-cuts-salon-interior-kr-puram.webp",
+      src: "/images/gallery/express-cuts-mens-salon-interior-kr-puram.webp",
       width: 1448,
       height: 1086,
       alt: "Inside Express Cuts in KR Puram: reception desk, styling chairs and marble floor",
       position: "50% 50%",
     },
     answer:
-      `Express Cuts is a unisex salon at ${SITE.addressLines.join(" ").replace(/,$/, "")}, about 2 KM from Hoodi Circle. It opens every day, and walk-ins are welcome. You can also call ${SITE.phoneDisplay} or message on WhatsApp before you come.`,
+      `Express Cuts is a men's salon at ${SITE.addressLines.join(" ").replace(/,$/, "")}, about 2 KM from Hoodi Circle. It opens every day, and walk-ins are welcome. You can also call ${SITE.phoneDisplay} or message on WhatsApp before you come.`,
     body: [
       h2("Where is Express Cuts?"),
       p(`The salon is on Ayyappa Nagar Main Road in Priyadarshini Layout, Krishnarajapuram, Bengaluru, roughly 2 KM from Hoodi Circle. The full address is ${SITE.addressLines.join(" ").replace(/,$/, "")}. The quickest way to find it is to [open the Google Maps listing](${SITE.mapsUrl}).`),
@@ -753,7 +753,7 @@ export const BLOG_POSTS: BlogPost[] = [
       "Current prices are always on the offers page.",
     ],
     questions: [
-      { q: "Is Express Cuts a unisex salon?", a: "Yes. Express Cuts is a unisex salon. This website focuses on men's grooming, so please contact the salon to ask about any other service you are looking for." },
+      { q: "Is Express Cuts a men's salon?", a: "Yes. Express Cuts is a men's salon in KR Puram, Bengaluru. Please contact the salon to ask about any service you do not see on this website." },
       { q: "Is the salon open on weekends?", a: "Yes. It opens from 7:00 AM to 10:00 PM on Saturdays and Sundays." },
       { q: "Is there parking at the salon?", a: "Please contact the salon for current parking information before you visit." },
     ],

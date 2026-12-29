@@ -18,7 +18,7 @@ const TRUST = [
 
 /**
  * Phones and tablets (<1024px) — composed from `mobile view refrence hero.png`.
- * The salon photograph leads, whole and at its own 3:2, directly under the
+ * The salon photograph leads, whole and at its own shape, directly under the
  * navigation. Its lower edge is already a painted cream wave, so the copy's
  * ground is sampled from that cream and the copy starts on it: photograph and
  * copy read as one surface. The hero ends with the trust row.
@@ -26,12 +26,12 @@ const TRUST = [
 export function HeroMobile() {
   return (
     <div className="bg-hero-mobile lg:hidden">
-      <div className="relative mt-[var(--nav-h)] aspect-[3/2] w-full">
+      <div className="relative mt-[var(--nav-h)] aspect-[1609/978] w-full">
         <MediaImage
           /* From 1024px the browser picks a blank source: desktop never fetches this photo */
           skip="(min-width: 1024px)"
-          src="/images/hero/home-hero-mobile-salon.webp"
-          alt="Inside Express Cuts Unisex Salon in KR Puram — styling chairs, product shelves and the reception desk"
+          src="/images/hero/home-hero-mobile-mens-salon-kr-puram.webp"
+          alt="Inside Express Cuts Men's Salon in KR Puram — styling chairs, product shelves and the reception desk"
           fill
           loading="eager"
           fetchPriority="high"
@@ -42,7 +42,7 @@ export function HeroMobile() {
       </div>
 
       {/* Starts on the photograph's own cream, as the reference does */}
-      <div className="shell relative -mt-[8.5vw] pb-5">
+      <div className="shell relative -mt-[6.5vw] pb-5">
         <div className="mx-auto max-w-[560px]">
           <p
             className="hero-rise eyebrow flex items-center gap-3 whitespace-nowrap text-[11px] text-ink-soft min-[390px]:text-[12px]"

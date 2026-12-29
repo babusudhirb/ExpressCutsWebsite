@@ -19,11 +19,11 @@ Local men (and promotional visitors) deciding where to get groomed. Within secon
 - Future: Hair, Beard, Facial, Hair Spa, Skin Care, Hair Color, Keratin, Offers, Our Story, Locations, Contact. The navbar already carries this architecture.
 
 ## Brand commitments
-- Visual authority: `C:\express cut\REFRENCE IMAGE.png` — premium editorial men's grooming, ivory/cream/white, near-black type, champagne accent, dark premium bands, red reserved for offer prices.
+- Visual authority: `C:\express cut\REFRENCE IMAGE.png` — premium editorial men's grooming, soft ivory and cream, warm near-black type, champagne accent, dark premium bands, red reserved for offer prices.
 - Supplied photography only; never stock or generated replacements.
 - Booking: "Book Now" opens a details form that hands off to WhatsApp; "Call Now" dials the salon. No backend.
 
 ## Never invent
 Reviews, ratings, customer counts, awards, certifications, branches, years of experience, social URLs, or "most popular" style claims.
 
-Exception, owner-supplied: the Google rating "4.8 · 953 reviews" (as of Sep 2026) and ten verbatim Google reviews in `src/data/reviews.ts`, plus the FAQ answers in `src/data/faq.ts` (including "Salon-Unisex"). The rating must stay dated; review text is never edited or completed (two reviews end mid-sentence in the source).
+Exception, owner-supplied: the Google rating "4.8 · 953 reviews" (as of Sep 2026) and ten verbatim Google reviews in `src/data/reviews.ts`, plus the FAQ answers in `src/data/faq.ts`. The business is described as a men's salon everywhere (owner's decision, Dec 2026). The rating must stay dated; review text is never edited or completed (two reviews end mid-sentence in the source).

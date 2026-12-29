@@ -90,7 +90,7 @@ function ServiceCardInner({ service: s }: { service: Service }) {
         </h3>
         <span
           aria-hidden
-          className="grid size-9 shrink-0 place-items-center rounded-full border border-ink/15 bg-white transition-colors duration-500 ease-editorial group-hover:border-ink group-hover:bg-ink group-hover:text-ivory"
+          className="grid size-9 shrink-0 place-items-center rounded-full border border-ink/15 bg-paper transition-colors duration-500 ease-editorial group-hover:border-ink group-hover:bg-ink group-hover:text-ivory"
         >
           <ArrowRight className="size-[15px] transition-transform duration-500 ease-editorial group-hover:translate-x-0.5" strokeWidth={1.6} />
         </span>

@@ -91,7 +91,7 @@ export function StyleHelp() {
                   className="object-cover object-[52%_18%]"
                 />
               </div>
-              <p className="mt-2 text-center font-script text-[26px] leading-none text-champagne">
+              <p className="mt-2 text-center font-script text-[26px] leading-none text-bronze">
                 A better you
               </p>
             </div>

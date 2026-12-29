@@ -9,17 +9,17 @@ import { breadcrumbs, faqSchema } from "@/lib/schema";
 
 const TITLE = "Express Cuts Salon FAQs | Haircuts, Hours & Location";
 const DESCRIPTION =
-  "Find answers about Express Cuts Unisex Salon in KR Puram, including haircuts, beard grooming, facials, hair spa, offers, opening hours and location.";
+  "Find answers about Express Cuts Men's Salon in KR Puram, including haircuts, beard grooming, facials, hair spa, offers, opening hours and location.";
 
 const HERO = {
-  src: "/images/gallery/express-cuts-salon-interior-kr-puram.webp",
+  src: "/images/gallery/express-cuts-mens-salon-interior-kr-puram.webp",
   width: 1448,
   height: 1086,
   alt: "Inside Express Cuts in KR Puram: styling chairs, reception desk and marble floor",
   position: "62% 48%",
 };
 const SALON = {
-  src: "/images/gallery/express-cuts-salon-gallery-hero-kr-puram.webp",
+  src: "/images/gallery/express-cuts-mens-salon-interior-kr-puram.webp",
   alt: "Reception desk and styling floor inside Express Cuts in KR Puram",
 };
 

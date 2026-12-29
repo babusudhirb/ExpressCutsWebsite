@@ -179,7 +179,7 @@ export default async function ArticlePage({ params }: PageProps<"/blog/[slug]">)
 
                 <ArticleBody blocks={post.body} />
 
-                <section aria-labelledby="in-short" className="mt-10 rounded-[14px] border border-line bg-white/50 p-5">
+                <section aria-labelledby="in-short" className="mt-10 rounded-[14px] border border-line bg-paper/50 p-5">
                   <h2 id="in-short" className="font-display text-[22px] font-semibold leading-tight">
                     In short
                   </h2>

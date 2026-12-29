@@ -63,7 +63,7 @@ export function TabBar2() {
   }, [active]);
 
   return (
-    <div className="sticky top-[var(--nav-h)] z-40 bg-[#1a1612] text-[#f3ece1]" style={{ height: TAB_H }}>
+    <div className="sticky top-[var(--nav-h)] z-40 bg-[#29241f] text-[#f3ece1]" style={{ height: TAB_H }}>
       <div className="mx-auto flex h-full w-full max-w-[1240px] items-center gap-3 px-5 sm:px-6">
         <nav
           ref={navRef}

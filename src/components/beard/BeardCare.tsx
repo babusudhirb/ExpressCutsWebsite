@@ -37,7 +37,7 @@ export function BeardCare() {
           <ol className="mt-8 grid gap-x-8 gap-y-6 sm:grid-cols-2">
             {CARE_TIPS.map((tip, i) => (
               <li key={tip.title} className="border-t border-line pt-4">
-                <p className="tabular text-[11.5px] font-semibold tracking-[0.14em] text-champagne">
+                <p className="tabular text-[11.5px] font-semibold tracking-[0.14em] text-bronze">
                   {String(i + 1).padStart(2, "0")}
                 </p>
                 <h3 className="mt-2 text-[16.5px] font-semibold leading-tight text-ink">{tip.title}</h3>

@@ -49,7 +49,7 @@ export function StoryServices() {
                   </span>
                   <span className="flex flex-1 items-center gap-3 px-5 py-4">
                     <span className="min-w-0 flex-1">
-                      <span className="block text-[11px] font-semibold uppercase tracking-[0.22em] text-champagne">
+                      <span className="block text-[11px] font-semibold uppercase tracking-[0.22em] text-bronze">
                         {s.kicker}
                       </span>
                       <span className="mt-1.5 block text-[15.5px] font-semibold leading-snug text-ink">{s.title}</span>
@@ -93,7 +93,7 @@ export function VisitSteps() {
           {VISIT_STEPS.map((step, i) => (
             <li key={step.n} className={i > 0 ? "lg:border-l lg:border-line lg:pl-7" : "lg:pr-7"}>
               <Reveal delay={i * 0.07}>
-                <span className="tabular text-[12px] font-semibold uppercase tracking-[0.24em] text-champagne">
+                <span className="tabular text-[12px] font-semibold uppercase tracking-[0.24em] text-bronze">
                   {step.n}
                 </span>
                 <h3 className="mt-3 text-[16.5px] font-semibold leading-snug text-ink">{step.title}</h3>

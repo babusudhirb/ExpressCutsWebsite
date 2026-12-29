@@ -40,7 +40,7 @@ export function CutsGallery() {
 function CutCard({ cut: c }: { cut: Cut }) {
   return (
     <figure className="group flex h-full flex-col overflow-hidden rounded-[18px] border border-line bg-paper shadow-[0_1px_2px_rgb(18_17_16/0.04),0_18px_36px_-28px_rgb(18_17_16/0.3)]">
-      <div className="relative aspect-[4/5] shrink-0 overflow-hidden bg-charcoal">
+      <div className="cuts-photo relative aspect-[4/5] shrink-0 overflow-hidden bg-charcoal">
         <div className="absolute inset-0 transition-transform duration-[1400ms] ease-editorial group-hover:scale-[1.05]">
           <Image
             src={c.image}

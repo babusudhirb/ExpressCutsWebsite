@@ -56,7 +56,7 @@ const SCHEMA = [
 
 export default function OffersPage() {
   return (
-    <div className={`${serif.variable} ${sans.variable} ${script.variable} bg-[#f6f1e9] text-[#1a1612]`}>
+    <div className={`${serif.variable} ${sans.variable} ${script.variable} bg-[#f5efe6] text-[#29241f]`}>
       <CtaZones2>
       {/* One navigation for the whole site; the page's own header is gone */}
       <Navbar />

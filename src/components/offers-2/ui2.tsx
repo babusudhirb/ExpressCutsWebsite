@@ -22,12 +22,12 @@ export function Wordmark2({ tone = "ink" }: { tone?: "ink" | "ivory" }) {
         <span
           className={cn(
             "block text-[17px] font-semibold tracking-[0.2em]",
-            ink ? "text-[#1a1612]" : "text-[#f3ece1]",
+            ink ? "text-[#29241f]" : "text-[#f3ece1]",
           )}
         >
           EXPRESS CUTS
         </span>
-        <span className="mt-1 block text-[9.5px] font-medium tracking-[0.3em] text-[#b0834f]">UNISEX SALON</span>
+        <span className={cn("mt-1 block text-[9.5px] font-medium tracking-[0.3em]", ink ? "text-bronze" : "text-[#d4b489]")}>MEN&rsquo;S SALON</span>
       </span>
     </span>
   );

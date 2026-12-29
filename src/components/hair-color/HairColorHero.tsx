@@ -66,7 +66,7 @@ export function HairColorHero() {
 
       <div className="shell relative -mt-12 pb-10 sm:-mt-16 lg:mt-0 lg:flex lg:min-h-[clamp(430px,calc(100svh-var(--nav-h)-150px),540px)] lg:items-center lg:pb-0">
         <div className="lg:max-w-[820px] lg:py-10">
-          <p className="hero-rise eyebrow text-champagne" style={d(100)}>
+          <p className="hero-rise eyebrow text-bronze" style={d(100)}>
             Men&rsquo;s Hair Color · KR Puram
           </p>
 

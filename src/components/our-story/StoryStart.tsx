@@ -53,7 +53,7 @@ export function StoryStart() {
                 </li>
               ))}
             </ol>
-            <p aria-hidden className="mt-6 font-script text-[26px] leading-[1.1] text-champagne">
+            <p aria-hidden className="mt-6 font-script text-[26px] leading-[1.1] text-bronze">
               Still the same mission
               <br />
               Better every day

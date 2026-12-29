@@ -5,8 +5,8 @@ type Variant = "ink" | "ivory" | "outline" | "outline-light" | "call" | "go";
 type Size = "sm" | "md" | "lg";
 
 const VARIANTS: Record<Variant, string> = {
-  ink: "bg-ink text-ivory hover:bg-[#2c2926]",
-  ivory: "bg-ivory text-ink hover:bg-white",
+  ink: "bg-ink text-ivory hover:bg-[#39332d]",
+  ivory: "bg-ivory text-ink hover:bg-paper",
   outline: "border border-ink/20 text-ink hover:border-ink",
   "outline-light": "border border-ivory/30 text-ivory hover:border-ivory hover:bg-ivory/[0.06]",
   /* Green: Call / WhatsApp actions only (offer cards, Find us) */
