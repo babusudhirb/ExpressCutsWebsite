@@ -203,22 +203,51 @@
    and always ends on a whole card. */
 :root {
   --stage-ease: cubic-bezier(0.32, 0.72, 0, 1);
-  --stage-time: 0.75s;
-  /* The least by which a stage's zone is taller than its frame */
-  --stage-run: 0svh;
+  /* CHANGE in lib/scroll-engine */
+  --stage-time: 0.55s;
+  /* The bars over a stage */
+  --stage-bars: 0px;
+  /* By how much a stage's zone is taller than the screen: under a finger, room for a
+     swipe that the browser does not report, with nothing on the screen moving */
+  --stage-run: 0px;
   /* How far apart the cards of a deck wait: a whole screen, so none ever peeks in */
   --stage-pitch: calc(100lvh - var(--nav-h));
 }
-/* Under a finger the run is long enough for the momentum of any flick to end in it */
-@media (max-width: 767.98px), (any-pointer: coarse) {
+
+/* Where the browser itself ends the momentum of a flick: at both ends of the run, and in
+   the middle. "Proximity", so away from the stages the page scrolls as it always does */
+.stage-stop {
+  display: none;
+  position: absolute;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  scroll-margin-top: var(--stage-bars);
+}
+@media (any-pointer: coarse) {
   :root {
-    --stage-run: 300svh;
+    --stage-run: 200svh;
+  }
+  html {
+    scroll-snap-type: y proximity;
+  }
+  .stage-stop {
+    display: block;
   }
 }
+
 /* On a pinned stage a swipe asks for a card, so the browser must not scroll the page with it.
    Set on the stage and not on the page, which would cost a restyle of every element in it */
 [data-stage][data-paging] {
   touch-action: pan-x pinch-zoom;
+}
+/* The cards that wait a screen above and below are the stage's own affair: they are never
+   seen over the sections beside it, wherever the page is */
+[data-stage] {
+  overflow-y: clip;
 }
 
 @layer components {
@@ -230,12 +259,11 @@
   .stage-track {
     display: flex;
     width: max-content;
-    transform: translate3d(var(--x, 0px), 0, 0);
+    transform: translate(var(--x, 0px));
     transition: transform var(--stage-time) var(--stage-ease);
   }
   .stage-card {
     flex-shrink: 0;
-    backface-visibility: hidden;
     /* Solid well before it stands still: a card on its way in never looks washed out */
     transition:
       opacity 0.3s ease-out,
@@ -246,7 +274,7 @@
     opacity: 0;
     transform: scale(0.965);
     pointer-events: none;
-    transition-duration: 0.45s, var(--stage-time);
+    transition-duration: 0.4s, var(--stage-time);
   }
   .stage-bar {
     transition: transform var(--stage-time) var(--stage-ease);
@@ -264,11 +292,11 @@
   & > [data-at] {
     grid-area: 1 / 1;
     opacity: 1;
-    transform: translate3d(0, calc(var(--at, 0) * var(--stage-pitch)), 0);
+    /* Flat, not translate3d: that would give every card of the deck a layer of its own */
+    transform: translate(0, calc(var(--at, 0) * var(--stage-pitch)));
     transition:
       transform var(--stage-time) var(--stage-ease),
       opacity 0s;
-    backface-visibility: hidden;
   }
   & > :is([data-at="next"], [data-at="after"]) {
     --at: 1;
@@ -279,13 +307,10 @@
     pointer-events: none;
   }
   /* Painted only while they can be needed: a card on its way out until it is gone, the
-     two next to it as long as the stage is pinned */
+     two next to it all the time */
   & > :is([data-at="before"], [data-at="after"]) {
     opacity: 0;
     transition-delay: 0s, var(--stage-time);
-  }
-  [data-stage]:not([data-live]) & > :is([data-at="prev"], [data-at="next"]) {
-    opacity: 0;
   }
 }
 
@@ -295,11 +320,26 @@
     z-index: 1;
     overflow: visible;
   }
+  /* ...but never a row with buttons, which has to take a tap in the middle of a change:
+     they pass behind it, and behind all that is below it */
+  .stage-foot {
+    position: relative;
+    z-index: 2;
+  }
+  .stage-foot::after {
+    content: "";
+    position: absolute;
+    inset: 100% 0 auto;
+    height: 50lvh;
+    background-color: inherit;
+  }
 }
-/* A rail's cards make an entrance on larger screens only; here they are there from the start */
+/* On phones nothing waits for an entrance. A flick can bring a section on before its
+   animation has been told to start, and it would come in blank */
 @media (max-width: 767.98px) and (prefers-reduced-motion: no-preference) {
   .rail-still > li > div,
-  .rail-still > li > div > article {
+  .rail-still > li > div > article,
+  .phone-still {
     opacity: 1 !important;
     transform: none !important;
     clip-path: none !important;
@@ -311,6 +351,7 @@
   background-color: inherit;
 }
 
+/* Layers for the three cards at hand, and only close by: a phone has little memory for them */
 [data-near] :is(.stage-track, [data-at="on"], [data-at="prev"], [data-at="next"]) {
   will-change: transform;
 }

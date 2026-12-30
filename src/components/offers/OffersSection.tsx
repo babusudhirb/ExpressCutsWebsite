@@ -8,7 +8,7 @@ import { SITE, TEL } from "@/lib/site";
 import { cn } from "@/lib/cn";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { useCardStage, usePlainCards, useTrackStops } from "@/hooks/useCardStage";
-import { StageCounter, StageTrack, StageZone } from "@/components/motion/CardStage";
+import { SkipButton, StageCounter, StageTrack, StageZone } from "@/components/motion/CardStage";
 import { Eyebrow } from "@/components/ui/button";
 import { StepButtons } from "@/components/ui/StepButtons";
 import { OfferCard2 } from "@/components/offer-card/OfferCard2";
@@ -82,7 +82,7 @@ function OffersPinned({ layout }: { layout: Layout }) {
   const trackRef = useRef<HTMLUListElement>(null);
 
   const track = useTrackStops(viewportRef, trackRef, { count: N, guess: pair ? 2 : 1 });
-  const { active, last, cut, goTo } = useCardStage(zoneRef, frameRef, track.stops);
+  const { active, last, cut, goTo, skip } = useCardStage(zoneRef, frameRef, track.stops);
 
   const sizes = side ? "(min-width: 1280px) 440px, 36vw" : "(min-width: 768px) 46vw, 92vw";
   /* The cards never re-render while the stage moves */
@@ -118,16 +118,21 @@ function OffersPinned({ layout }: { layout: Layout }) {
     </StageTrack>
   );
 
-  const counter = <StageCounter first={active} per={track.per} count={N} progress={(active + track.per) / N} />;
+  const counter = (
+    <StageCounter first={active} per={track.per} count={N} progress={(active + track.per) / N} lineClassName="max-sm:w-10 max-[374px]:w-6" />
+  );
   const stepButtons = (
-    <StepButtons
-      onStep={(dir) => goTo(active + dir)}
-      atStart={active === 0}
-      atEnd={active === last}
-      controls="offers-track"
-      label="package"
-      deck
-    />
+    <div className="flex items-center gap-2">
+      <StepButtons
+        onStep={(dir) => goTo(active + dir)}
+        atStart={active === 0}
+        atEnd={active === last}
+        controls="offers-track"
+        label="package"
+        deck
+      />
+      <SkipButton onSkip={skip} />
+    </div>
   );
 
   if (side) {
@@ -171,7 +176,7 @@ function OffersPinned({ layout }: { layout: Layout }) {
         >
           <div className="w-full">
             {stage}
-            <div className="shell flex items-center justify-between gap-6">
+            <div className="shell stage-foot flex items-center justify-between gap-3 bg-cream sm:gap-6">
               {counter}
               {stepButtons}
             </div>

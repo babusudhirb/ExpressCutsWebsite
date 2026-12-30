@@ -53,7 +53,7 @@ export function MobileBand2({ section, plain }: { section: Section2; /** A list 
     <section id={section.id} aria-labelledby={`${section.id}-title`} style={{ scrollMarginTop: TOP }} className={bg}>
       <Intro section={section} />
 
-      <StageZone ref={zoneRef} stops={n} frame={FRAME} cut={cut}>
+      <StageZone ref={zoneRef} stops={n} bars={`${TOP}px`} cut={cut}>
         <div
           ref={frameRef}
           className="sticky flex flex-col bg-inherit [--card-max-h:calc(100svh-206px)]"

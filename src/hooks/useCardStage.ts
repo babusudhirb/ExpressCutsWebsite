@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
-import { goTo as bringOn, register, type Stage } from "@/lib/scroll-engine";
+import { bringOn, register, remeasure, skip as skipStage, turnTo, type Stage } from "@/lib/scroll-engine";
 
 /**
  * Where cards stand in a plain list or grid instead of on a stage: for reduced motion, and
@@ -20,11 +20,33 @@ export const spotOf = (index: number, at: number): Spot =>
 
 /**
  * Photographs waiting off stage are out of sight, so the browser never sees them coming:
- * have them loaded. Done on the elements, because this falls into the middle of a move of
- * the page, and rendering every card again would hold it up.
+ * have them loaded. Done on the elements, because rendering every card again for it would
+ * fall into the middle of a move of the page.
  */
 function fetchPhotos(zone: HTMLElement) {
   for (const img of zone.querySelectorAll<HTMLImageElement>('img[loading="lazy"]')) img.loading = "eager";
+}
+
+/** Pictures that have been decoded, or never will be */
+const painted = new WeakSet<HTMLImageElement>();
+
+async function decodePhoto(img: HTMLImageElement) {
+  img.loading = "eager";
+  /* Asked too early, `decode` gives up on a picture that is still on its way */
+  if (!img.complete)
+    await new Promise((done) => {
+      img.addEventListener("load", done, { once: true });
+      img.addEventListener("error", done, { once: true });
+    });
+  await img.decode().catch(() => {});
+  painted.add(img);
+}
+
+/** Have the pictures of some cards ready to paint; null if they are */
+function decodePhotos(zone: HTMLElement, ...spots: Spot[]) {
+  const cards = spots.map((spot) => `[data-at="${spot}"] img`).join();
+  const waiting = [...zone.querySelectorAll<HTMLImageElement>(cards)].filter((img) => !painted.has(img));
+  return waiting.length ? Promise.all(waiting.map(decodePhoto)) : null;
 }
 
 /**
@@ -49,39 +71,70 @@ export function useCardStage(
     const frame = frameRef.current;
     if (!enabled || !zone || !frame || last === 0) return;
     const at = Math.min(stageRef.current?.at ?? 0, last);
-    const stage: Stage = { zone, frame, last, at, lead: 0, render: (at, cut) => setOn({ at, cut }) };
+    const stage: Stage = {
+      zone,
+      frame,
+      last,
+      at,
+      lead: 0,
+      render: (at, cut) => setOn({ at, cut }),
+      ready: (way) => decodePhotos(zone, way > 0 ? "next" : "prev"),
+    };
     stageRef.current = stage;
     return register(stage);
   }, [zoneRef, frameRef, last, enabled]);
 
   useEffect(() => {
-    if (stageRef.current) Object.assign(stageRef.current, { lead, bars });
+    if (!stageRef.current) return;
+    Object.assign(stageRef.current, { lead, bars });
+    remeasure(stageRef.current);
   }, [lead, bars, last, enabled]);
 
   useEffect(() => {
     const zone = zoneRef.current;
     if (!enabled || !zone) return;
-    const io = new IntersectionObserver(
+    /* Two screens off, the photographs are fetched; close by, the cards at hand are decoded
+       and get layers of their own (globals.css) */
+    const far = new IntersectionObserver(
       (entries) => {
-        /* Close by, the cards get layers of their own (globals.css) */
-        zone.toggleAttribute("data-near", entries[entries.length - 1].isIntersecting);
         if (entries.some((entry) => entry.isIntersecting)) fetchPhotos(zone);
       },
       { rootMargin: "200% 0px" },
     );
-    io.observe(zone);
+    const near = new IntersectionObserver(
+      (entries) => {
+        const close = entries[entries.length - 1].isIntersecting;
+        zone.toggleAttribute("data-near", close);
+        if (close) void decodePhotos(zone, "on", "prev", "next");
+      },
+      { rootMargin: "40% 0px" },
+    );
+    far.observe(zone);
+    near.observe(zone);
     return () => {
-      io.disconnect();
+      far.disconnect();
+      near.disconnect();
       zone.removeAttribute("data-near");
     };
   }, [zoneRef, enabled]);
 
-  /** Bring a stop on (step buttons, keyboard focus) */
+  /* The neighbours of the card on show are always ready for the next change */
+  useEffect(() => {
+    const zone = zoneRef.current;
+    if (enabled && zone?.hasAttribute("data-near")) void decodePhotos(zone, "prev", "next");
+  }, [zoneRef, enabled, on.at]);
+
+  /** Bring a stop on: from a step button, or at once for a card that has the keyboard's focus */
   const goTo = useCallback((index: number, smooth = true) => {
-    if (stageRef.current) bringOn(stageRef.current, index, smooth);
+    if (stageRef.current) (smooth ? turnTo : bringOn)(stageRef.current, index);
   }, []);
 
-  return { active: Math.min(on.at, last), cut: on.cut, last, goTo };
+  /** On to the section after this one, at any time */
+  const skip = useCallback(() => {
+    if (stageRef.current) skipStage(stageRef.current);
+  }, []);
+
+  return { active: Math.min(on.at, last), cut: on.cut, last, goTo, skip };
 }
 
 type TrackGeometry = { positions: number[]; per: number };

@@ -1,3 +1,4 @@
+import { ArrowDown } from "lucide-react";
 import type { Spot } from "@/hooks/useCardStage";
 import { cn } from "@/lib/cn";
 
@@ -7,24 +8,27 @@ import { cn } from "@/lib/cn";
  */
 
 /**
- * The page a stage lives on while its frame is pinned: 52svh for every change of
- * cards. Touch screens never have less than `--stage-run`, so that a flick's
- * momentum always runs out before the end.
+ * Where a flick ends, natively: the first and the last page position at which only the
+ * stage is on the screen, and the middle between them, where the page rests.
  */
-export const stageRun = (stops: number) => (stops > 1 ? `max(${(stops - 1) * 52}svh, var(--stage-run))` : "0px");
+export function StageStops({ className }: { className?: string }) {
+  return ["0px", "calc(var(--stage-run) / 2)", "var(--stage-run)"].map((top) => (
+    <i key={top} aria-hidden className={cn("stage-stop", className)} style={{ top }} />
+  ));
+}
 
-/** The tall block a stage lives in; its frame, sticky, is the only child */
+/** The tall block a stage lives in, with its sticky frame */
 export function StageZone({
   ref,
   stops,
-  frame = "100svh",
+  bars = "0px",
   cut,
   children,
 }: {
   ref: React.Ref<HTMLDivElement>;
   stops: number;
-  /** Height of the frame */
-  frame?: string;
+  /** Height of the bars above the frame, if it does not reach up behind them */
+  bars?: string;
   cut: boolean;
   children: React.ReactNode;
 }) {
@@ -34,9 +38,16 @@ export function StageZone({
       data-stage
       data-cut={cut}
       className="relative bg-inherit"
-      style={{ height: `calc(${frame} + ${stageRun(stops)})` }}
+      /* A screen without the address bar, so the next section never shows below the frame */
+      style={
+        {
+          "--stage-bars": bars,
+          height: stops > 1 ? "calc(100lvh - var(--stage-bars) + var(--stage-run))" : "calc(100svh - var(--stage-bars))",
+        } as React.CSSProperties
+      }
     >
       {children}
+      {stops > 1 && <StageStops />}
     </div>
   );
 }
@@ -104,6 +115,24 @@ export function StageTrack({
   );
 }
 
+/** Out of the cards and on to the next section, at any time */
+export function SkipButton({ onSkip, className }: { onSkip: () => void; className?: string }) {
+  return (
+    <button
+      type="button"
+      onClick={onSkip}
+      aria-label="Skip to the next section"
+      className={cn(
+        "inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full border border-champagne/55 bg-paper px-4 text-[13px] font-semibold text-bronze transition-colors duration-300 hover:border-bronze hover:bg-bronze hover:text-ivory",
+        className,
+      )}
+    >
+      Skip
+      <ArrowDown aria-hidden className="size-3.5" strokeWidth={2} />
+    </button>
+  );
+}
+
 const pad = (n: number) => String(n).padStart(2, "0");
 
 /** "03 / 09" and a line that fills as the stage advances */
@@ -115,6 +144,7 @@ export function StageCounter({
   tone = "light",
   accent = false,
   className,
+  lineClassName,
 }: {
   /** Zero-based index of the first card on stage */
   first: number;
@@ -126,12 +156,14 @@ export function StageCounter({
   /** Champagne bar, larger type */
   accent?: boolean;
   className?: string;
+  /** Length of the line */
+  lineClassName?: string;
 }) {
   const dark = tone === "dark";
   const end = Math.min(count, first + per);
   return (
     <div aria-hidden className={cn("flex items-center", accent ? "gap-5 md:gap-7" : "gap-4", className)}>
-      <p className={cn("tabular", accent ? "text-[15px]" : "text-[13.5px]", dark ? "text-ivory-muted" : "text-ink-muted")}>
+      <p className={cn("tabular whitespace-nowrap", accent ? "text-[15px]" : "text-[13.5px]", dark ? "text-ivory-muted" : "text-ink-muted")}>
         <span className={cn("font-semibold", dark ? "text-ivory" : "text-ink")}>
           {end > first + 1 ? `${pad(first + 1)}–${pad(end)}` : pad(first + 1)}
         </span>{" "}
@@ -142,6 +174,7 @@ export function StageCounter({
           "relative overflow-hidden rounded-full",
           accent ? "h-[3px] w-28 md:w-40" : "h-px w-24",
           dark ? "bg-ivory/20" : accent ? "bg-line" : "bg-ink/15",
+          lineClassName,
         )}
       >
         <span

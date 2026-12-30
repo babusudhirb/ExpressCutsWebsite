@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build && node scripts/flatten-route-data.mjs && node scripts/optimize-images.mjs",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "previews": "node scripts/poster-previews.mjs"
   },
   "dependencies": {
     "lucide-react": "^1.44.0",

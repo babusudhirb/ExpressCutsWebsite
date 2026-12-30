@@ -31,7 +31,7 @@ export function ServicesGrid() {
       className="mt-12 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-6 lg:mt-14"
     >
       {SERVICES.map((s) => (
-        <motion.li key={s.id} variants={item}>
+        <motion.li key={s.id} variants={item} className="phone-still">
           <ServiceCard service={s} />
         </motion.li>
       ))}

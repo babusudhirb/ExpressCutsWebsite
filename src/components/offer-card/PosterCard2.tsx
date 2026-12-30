@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { motion } from "motion/react";
 import { POSTER_CTA_X, inr2, priceLabel2, waFor2 } from "@/data/offers-2";
+import { POSTER_PREVIEWS } from "@/data/poster-previews";
 import { TEL } from "@/lib/site";
 import { card2Variants } from "./motion";
 import type { OfferCardItem } from "./OfferCard2";
@@ -11,10 +12,11 @@ import type { OfferCardItem } from "./OfferCard2";
  * An offer whose card is finished artwork.
  *
  * The design is the supplied 2:3 poster, shown exactly as drawn — nothing here
- * restates it in markup, and the frame carries no background, border, padding or
- * shadow of its own that could show around it. The card keeps the entrance and
- * the `aria-labelledby` the built cards use, so the tracks around it behave the
- * same.
+ * restates it in markup, and the frame carries no border, padding or shadow of its
+ * own that could show around it. A thumbnail of the poster, which comes with the
+ * page, holds the place of one that is still loading. The card keeps the entrance
+ * and the `aria-labelledby` the built cards use, so the tracks around it behave
+ * the same.
  *
  * Two things sit on top of the picture:
  *
@@ -95,6 +97,7 @@ export function PosterCard2({
   if (!art) return null;
 
   const { callLeft, callRight, waLeft, waRight } = POSTER_CTA_X;
+  const preview = POSTER_PREVIEWS[art.src];
   const pct = (n: number) => `${(n * 100).toFixed(3)}%`;
   /* The painted button, as a box over the picture */
   const hit = (left: number, right: number) => ({
@@ -112,7 +115,8 @@ export function PosterCard2({
          is the tallest a card may be before a pinned band would have to clip it;
          each pinned host sets it as `--card-max-h`, and capping the width
          (rather than the height) is what keeps the picture from being squashed. */
-      className="relative mx-auto aspect-[2/3] h-auto w-full max-w-[min(100%,calc(var(--card-max-h,100svh-var(--nav-h)-58px)/1.5))] overflow-hidden rounded-[12px]"
+      className="relative mx-auto aspect-[2/3] h-auto w-full max-w-[min(100%,calc(var(--card-max-h,100svh-var(--nav-h)-58px)/1.5))] overflow-hidden rounded-[12px] bg-paper bg-cover"
+      style={preview ? { backgroundImage: `url("${preview}")` } : undefined}
     >
       <Image
         src={art.src}

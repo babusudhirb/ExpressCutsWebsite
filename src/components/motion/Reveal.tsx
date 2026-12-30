@@ -2,6 +2,7 @@
 
 import { motion, type Variants } from "motion/react";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
+import { cn } from "@/lib/cn";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -17,6 +18,7 @@ const VARIANTS: Record<"clip" | "rise", Variants> = {
   },
 };
 
+/** An entrance on scrolling into view, on larger screens. On phones the content is simply there (`phone-still`) */
 export function Reveal({
   children,
   variant = "rise",
@@ -35,7 +37,7 @@ export function Reveal({
   const Tag = as === "li" ? motion.li : motion.div;
   return (
     <Tag
-      className={className}
+      className={cn("phone-still", className)}
       initial={reduce ? false : "hidden"}
       whileInView="show"
       viewport={{ once: true, amount: 0.3 }}

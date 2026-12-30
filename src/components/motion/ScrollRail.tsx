@@ -1,10 +1,11 @@
 "use client";
 
-import { Children, useEffect, useMemo, useRef, useState } from "react";
+import { Children, useEffect, useId, useMemo, useRef, useState } from "react";
 import { motion, type Variants } from "motion/react";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { spotOf, useCardStage, usePlainCards } from "@/hooks/useCardStage";
-import { StageCounter, stageRun } from "./CardStage";
+import { StepButtons } from "@/components/ui/StepButtons";
+import { SkipButton, StageCounter, StageStops } from "./CardStage";
 import { cn } from "@/lib/cn";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -37,6 +38,7 @@ export function ScrollRail({
   label,
   gridClassName,
   tone = "light",
+  itemNoun,
 }: {
   /** One child per item */
   children: React.ReactNode;
@@ -46,6 +48,9 @@ export function ScrollRail({
   gridClassName: string;
   /** Counter colours for rails on a night ground */
   tone?: "light" | "dark";
+  /** Singular noun for an item. With it the phone stage gets step buttons and "Skip" beside its
+      counter. For rails on the ivory ground */
+  itemNoun?: string;
 }) {
   const items = useMemo(() => Children.toArray(children), [children]);
   const n = items.length;
@@ -56,13 +61,14 @@ export function ScrollRail({
   const rail = !plain && n > 1;
   const pinned = phone && rail;
 
+  const id = useId();
   const zoneRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLUListElement>(null);
   const imgH = useRef(0);
   /** The frame's place on the screen, and the height of the navigation above it */
   const [box, setBox] = useState<{ top: number; bars: number } | null>(null);
-  const { active, cut, goTo } = useCardStage(zoneRef, frameRef, n, {
+  const { active, last, cut, goTo, skip } = useCardStage(zoneRef, frameRef, n, {
     enabled: pinned,
     /* Until the page has gone this much further, the section's heading may show above the frame */
     lead: box ? box.top - box.bars : 0,
@@ -122,12 +128,26 @@ export function ScrollRail({
       ref={zoneRef}
       data-stage={rail || undefined}
       data-cut={cut}
-      className="relative"
-      style={rail ? ({ "--stage-pitch": `calc(100lvh - ${top})` } as React.CSSProperties) : undefined}
+      /* The height is there from the first paint, so nothing below ever jumps */
+      className={cn("relative", rail && "motion-safe:max-md:h-[calc(100lvh-var(--nav-h)+var(--stage-run))]")}
+      style={
+        rail
+          ? ({ "--stage-bars": "var(--nav-h)", "--stage-pitch": `calc(100lvh - ${top})` } as React.CSSProperties)
+          : undefined
+      }
     >
-      <div ref={frameRef} className={cn(rail && "max-md:sticky")} style={rail ? { top } : undefined}>
+      <div
+        ref={frameRef}
+        className={cn(
+          rail && "max-md:sticky",
+          /* Room for the buttons: the cards as tall as the combos' */
+          rail && itemNoun && "max-md:[--card-max-h:calc(100svh-var(--nav-h)-5.75rem)]",
+        )}
+        style={rail ? { top } : undefined}
+      >
         <motion.ul
           ref={trackRef}
+          id={id}
           aria-label={label}
           initial={reduce ? false : "hidden"}
           whileInView="show"
@@ -148,7 +168,23 @@ export function ScrollRail({
             </li>
           ))}
         </motion.ul>
-        {rail && (
+        {rail && itemNoun && (
+          <div className="stage-foot mt-4 flex items-center justify-between gap-3 bg-ivory md:hidden">
+            <StageCounter first={active} count={n} progress={(active + 1) / n} tone={tone} lineClassName="max-sm:w-10 max-[374px]:w-6" />
+            <div className="flex items-center gap-2">
+              <StepButtons
+                onStep={(dir) => goTo(active + dir)}
+                atStart={active === 0}
+                atEnd={active === last}
+                controls={id}
+                label={itemNoun}
+                deck
+              />
+              <SkipButton onSkip={skip} />
+            </div>
+          </div>
+        )}
+        {rail && !itemNoun && (
           <StageCounter
             first={active}
             count={n}
@@ -158,8 +194,7 @@ export function ScrollRail({
           />
         )}
       </div>
-      {/* The page the stage lives on: there from the first paint, so nothing below ever jumps */}
-      {rail && <div aria-hidden className="motion-reduce:hidden md:hidden" style={{ height: stageRun(n) }} />}
+      {rail && <StageStops className="md:hidden" />}
     </div>
   );
 }

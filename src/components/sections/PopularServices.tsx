@@ -33,7 +33,7 @@ export function PopularServices() {
         </div>
 
         <div className="mt-10 lg:mt-12">
-          <ScrollRail label="Popular services" gridClassName="md:grid-cols-3 md:gap-5 lg:gap-6">
+          <ScrollRail label="Popular services" itemNoun="offer" gridClassName="md:grid-cols-3 md:gap-5 lg:gap-6">
             {SERVICE_CARDS.map((service) => (
               /* The approved offer card, with the service's own copy in place of
                  an inclusions list and no SAVE chip — no saving is published */
