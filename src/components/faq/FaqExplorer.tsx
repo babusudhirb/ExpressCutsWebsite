@@ -80,6 +80,14 @@ export function FaqExplorer({
   const byId = new Map(items.map((item) => [item.id, item]));
   const searching = query.trim() !== "";
 
+  /* What a visitor has typed goes to WhatsApp and to nobody else. In the link's address the
+     tracking tags would read it, so it is only put together at the click */
+  const askTyped = (e: React.MouseEvent) => {
+    if (!searching || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    window.open(waLink(`Hi, I have a question for Express Cuts: ${query.trim()}`), "_blank", "noopener,noreferrer");
+  };
+
   const reveal = (id: string) => {
     const el = document.getElementById(id);
     if (!(el instanceof HTMLDetailsElement)) return;
@@ -221,7 +229,8 @@ export function FaqExplorer({
               <WaBtn2
                 size="md"
                 className="mt-4"
-                href={waLink(`Hi, I have a question for Express Cuts${searching ? `: ${query.trim()}` : "."}`)}
+                href={waLink("Hi, I have a question for Express Cuts.")}
+                onClick={askTyped}
                 icon={<WhatsAppMark className="size-[18px]" />}
                 label="Ask on WhatsApp"
               />

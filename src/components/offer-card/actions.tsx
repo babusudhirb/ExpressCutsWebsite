@@ -57,6 +57,7 @@ export function WaBtn2({
   label = "WhatsApp",
   icon,
   context,
+  onClick,
 }: {
   href: string;
   size?: Size;
@@ -65,10 +66,12 @@ export function WaBtn2({
   /** Replaces the default glyph (the mobile hero draws the WhatsApp mark) */
   icon?: React.ReactNode;
   context?: string;
+  onClick?: React.MouseEventHandler<HTMLAnchorElement>;
 }) {
   return (
     <a
       href={href}
+      onClick={onClick}
       data-local-cta
       target="_blank"
       rel="noopener noreferrer"

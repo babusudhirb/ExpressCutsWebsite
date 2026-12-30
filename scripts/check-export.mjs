@@ -28,4 +28,20 @@ for (const url of urls) {
     if (!fs.existsSync(path.join(root, decodeURIComponent(match[0])))) throw new Error("Missing image: " + match[0]);
   }
 }
+
+/* Every page there is, the 404 included, loads each tracking tag once, from its <head> */
+const TAGS = [
+  'src="https://www.googletagmanager.com/gtm.js?id=GTM-NHZBGTNG"',
+  'src="https://www.googletagmanager.com/gtm.js?id=GTM-MJX35N4T"',
+  '"clarity","script","1014t3v4mvm"',
+  "gtag('js',new Date())",
+];
+for (const name of fs.readdirSync(root, { recursive: true }).filter((file) => file.endsWith(".html"))) {
+  const html = fs.readFileSync(path.join(root, name), "utf8");
+  const head = html.slice(0, html.indexOf("</head>"));
+  for (const tag of TAGS) {
+    if (head.split(tag).length !== 2) throw new Error(`Not exactly one ${tag} in the head of ${name}`);
+  }
+  if (html.split('src="https://www.googletagmanager.com/').length !== 3) throw new Error("Another Google tag in " + name);
+}
 console.log(`Verified ${urls.length} pages, Next assets, robots, sitemap, llms.txt and Hostinger rules.`);

@@ -5,7 +5,8 @@ import { MotionPrefs } from "@/components/motion/MotionPrefs";
 import { OpeningPlace } from "@/components/motion/OpeningPlace";
 import { ScrollEngine } from "@/components/motion/ScrollEngine";
 import { SITE } from "@/lib/site";
-import { Analytics } from "@/components/analytics/Analytics";
+import { HeadTags } from "@/components/analytics/HeadTags";
+import { TrackEvents } from "@/components/analytics/TrackEvents";
 import { siteSchema } from "@/lib/schema";
 
 const display = Bodoni_Moda({
@@ -80,6 +81,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       data-scroll-behavior="smooth"
       className={`${display.variable} ${sans.variable} ${signature.variable}`}
     >
+      <head>
+        <HeadTags />
+      </head>
       <body>
         {/* First, before anything can be painted */}
         <OpeningPlace />
@@ -95,7 +99,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           {children}
         </MotionPrefs>
         <ScrollEngine />
-        <Analytics />
+        <TrackEvents />
       </body>
     </html>
   );
