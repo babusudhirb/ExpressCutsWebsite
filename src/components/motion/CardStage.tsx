@@ -1,39 +1,57 @@
-import { STAGE_STEP } from "@/hooks/useCardStage";
+import type { Spot } from "@/hooks/useCardStage";
 import { cn } from "@/lib/cn";
 
 /**
  * The parts every pinned card stage is built from. The behaviour is in
- * hooks/useCardStage, the motion in globals.css under "Card stage".
+ * lib/scroll-engine, the motion in globals.css under "Card stage".
  */
-
-/** How tall a stage's zone is: one screen, plus one step of scroll per extra stop */
-export const stageHeight = (stops: number) => `calc(100svh + ${Math.max(0, stops - 1) * STAGE_STEP}svh)`;
 
 /**
- * Native snap points, one per stop: on touch screens the browser itself brings a
- * swipe to rest on the next card. They are inert until useCardStage switches them
- * on for a swipe, and always with a mouse and for reduced motion.
+ * The page a stage lives on while its frame is pinned: 52svh for every change of
+ * cards. Touch screens never have less than `--stage-run`, so that a flick's
+ * momentum always runs out before the end.
  */
-export function SnapStops({ stops, top = 0, className }: { stops: number; /** The frame's sticky offset */ top?: number | string; className?: string }) {
-  return Array.from({ length: stops }, (_, i) => (
-    <span
-      key={i}
-      aria-hidden
-      data-snap-stop={i === 0 ? "first" : i === stops - 1 ? "last" : ""}
-      className={cn("stage-stop", className)}
-      style={{ top: `${i * STAGE_STEP}svh`, scrollMarginTop: top }}
-    />
-  ));
+export const stageRun = (stops: number) => (stops > 1 ? `max(${(stops - 1) * 52}svh, var(--stage-run))` : "0px");
+
+/** The tall block a stage lives in; its frame, sticky, is the only child */
+export function StageZone({
+  ref,
+  stops,
+  frame = "100svh",
+  cut,
+  children,
+}: {
+  ref: React.Ref<HTMLDivElement>;
+  stops: number;
+  /** Height of the frame */
+  frame?: string;
+  cut: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <div
+      ref={ref}
+      data-stage
+      data-cut={cut}
+      className="relative bg-inherit"
+      style={{ height: `calc(${frame} + ${stageRun(stops)})` }}
+    >
+      {children}
+    </div>
+  );
 }
 
-/** A sideways track; only whole cards are ever at rest on it */
+/**
+ * The cards. From 768px they stand on one sideways track; on phones they share one
+ * place and change there, up or down with the finger. Only whole cards are at rest.
+ */
 export function StageTrack({
   viewportRef,
   trackRef,
   id,
   label,
   x,
-  isOn,
+  spotAt,
   onFocusCard,
   viewportClassName,
   trackClassName,
@@ -45,7 +63,7 @@ export function StageTrack({
   id: string;
   label: string;
   x: number;
-  isOn: (index: number) => boolean;
+  spotAt: (index: number) => Spot;
   /** Keyboard users: a focused card that is off stage must be brought on */
   onFocusCard: (index: number) => void;
   viewportClassName?: string;
@@ -66,15 +84,17 @@ export function StageTrack({
         ref={trackRef}
         id={id}
         aria-label={label}
-        className={cn("stage-track flex w-max", trackClassName)}
-        style={{ transform: `translate3d(${x}px, 0, 0)` }}
+        className={cn("stage-track max-md:stage-deck", trackClassName)}
+        style={{ "--x": `${x}px` } as React.CSSProperties}
       >
         {children.map((child, i) => (
           <li
             key={i}
-            data-on={isOn(i)}
-            className={cn("stage-card shrink-0", cardClassName)}
-            onFocusCapture={() => onFocusCard(i)}
+            data-at={spotAt(i)}
+            className={cn("stage-card", cardClassName)}
+            onFocusCapture={() => {
+              if (spotAt(i) !== "on") onFocusCard(i);
+            }}
           >
             {child}
           </li>

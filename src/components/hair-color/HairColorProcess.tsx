@@ -8,7 +8,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
 
 /**
  * The five colour stages in one line, as in the reference. Phones get one stage per
- * screen through ordinary vertical scrolling (ScrollRail), never a sideways scrollbar.
+ * screen, the next with every swipe (ScrollRail).
  */
 export function HairColorProcess() {
   return (

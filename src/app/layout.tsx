@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { Bodoni_Moda, Inter, Mrs_Saint_Delafield } from "next/font/google";
 import "./globals.css";
 import { MotionPrefs } from "@/components/motion/MotionPrefs";
+import { OpeningPlace } from "@/components/motion/OpeningPlace";
+import { ScrollEngine } from "@/components/motion/ScrollEngine";
 import { SITE } from "@/lib/site";
 import { Analytics } from "@/components/analytics/Analytics";
 import { siteSchema } from "@/lib/schema";
@@ -79,6 +81,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${display.variable} ${sans.variable} ${signature.variable}`}
     >
       <body>
+        {/* First, before anything can be painted */}
+        <OpeningPlace />
         <div hidden dangerouslySetInnerHTML={{ __html: DIRECTION_CONTRACT }} />
         <a href="#main" className="skip-link">
           Skip to content
@@ -90,6 +94,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <MotionPrefs>
           {children}
         </MotionPrefs>
+        <ScrollEngine />
         <Analytics />
       </body>
     </html>

@@ -38,7 +38,7 @@ import type { OfferCardItem } from "./OfferCard2";
  */
 const CTA =
   "group absolute overflow-hidden rounded-full outline-offset-4 " +
-  "transition-[transform,box-shadow] duration-200 ease-out will-change-transform " +
+  "transition-[transform,box-shadow] duration-200 ease-out [@media(hover:hover)]:will-change-transform " +
   "hover:scale-[1.03] hover:shadow-[0_8px_20px_-8px_rgb(26_22_18/0.55)] " +
   "focus-visible:scale-[1.03] focus-visible:shadow-[0_8px_20px_-8px_rgb(26_22_18/0.55)] " +
   "active:scale-[1.01] motion-reduce:transition-none motion-reduce:hover:scale-100 " +
@@ -56,7 +56,6 @@ function ButtonFace({
   right,
   top,
   bottom,
-  eager,
 }: {
   art: string;
   sizes: string;
@@ -64,7 +63,6 @@ function ButtonFace({
   right: number;
   top: number;
   bottom: number;
-  eager: boolean;
 }) {
   const w = right - left;
   const h = bottom - top;
@@ -80,7 +78,7 @@ function ButtonFace({
           top: `${((-top / h) * 100).toFixed(3)}%`,
         }}
       >
-        <Image src={art} alt="" fill loading={eager ? "eager" : "lazy"} sizes={sizes} className="object-cover" />
+        <Image src={art} alt="" fill loading="lazy" sizes={sizes} className="object-cover" />
       </span>
     </span>
   );
@@ -89,12 +87,9 @@ function ButtonFace({
 export function PosterCard2({
   offer,
   sizes = "(min-width: 1024px) 460px, 88vw",
-  eager = false,
 }: {
   offer: OfferCardItem;
   sizes?: string;
-  /** Load now: a pinned stage clips its waiting cards, so the browser cannot see them coming */
-  eager?: boolean;
 }) {
   const art = offer.poster;
   if (!art) return null;
@@ -123,7 +118,7 @@ export function PosterCard2({
         src={art.src}
         alt=""
         fill
-        loading={eager ? "eager" : "lazy"}
+        loading="lazy"
         sizes={sizes}
         className="object-cover"
         /* The frame and the artwork are both 2:3, so nothing is cropped or stretched */
@@ -142,7 +137,7 @@ export function PosterCard2({
         className={CTA}
         style={hit(callLeft, callRight)}
       >
-        <ButtonFace art={art.src} sizes={sizes} left={callLeft} right={callRight} top={art.ctaTop} bottom={art.ctaBottom} eager={eager} />
+        <ButtonFace art={art.src} sizes={sizes} left={callLeft} right={callRight} top={art.ctaTop} bottom={art.ctaBottom} />
       </a>
       <a
         href={waFor2(offer)}
@@ -153,7 +148,7 @@ export function PosterCard2({
         className={CTA}
         style={hit(waLeft, waRight)}
       >
-        <ButtonFace art={art.src} sizes={sizes} left={waLeft} right={waRight} top={art.ctaTop} bottom={art.ctaBottom} eager={eager} />
+        <ButtonFace art={art.src} sizes={sizes} left={waLeft} right={waRight} top={art.ctaTop} bottom={art.ctaBottom} />
       </a>
     </motion.article>
   );

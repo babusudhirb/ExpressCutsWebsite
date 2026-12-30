@@ -4,12 +4,12 @@ import { useMemo, useRef } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
-import { useCardStage, useTrackStops } from "@/hooks/useCardStage";
-import { SnapStops, StageCounter, StageTrack, stageHeight } from "./CardStage";
+import { useCardStage, usePlainCards, useTrackStops } from "@/hooks/useCardStage";
+import { StageCounter, StageTrack, StageZone } from "./CardStage";
 
 export type GalleryItemRender = (args: {
   index: number;
-  /** Load the photograph now: the page is near, or this is the first screenful */
+  /** First screenful: load it at once, so the stage never opens on blank frames */
   eager: boolean;
 }) => React.ReactNode;
 
@@ -38,15 +38,15 @@ type GalleryProps = {
 
 /**
  * Pinned gallery on the shared card stage (hooks/useCardStage): a tall zone, a
- * sticky frame, and vertical scroll that brings on whole cards.
+ * sticky frame, and whole cards that change with every scroll or swipe.
  *
  * Card width comes from `cardClassName` (CSS), so layout is correct before
  * hydration. `header` renders inside the pinned frame so the section title stays
- * on screen for the whole progression. Reduced motion → a static grid.
+ * on screen for the whole progression. Without a stage (usePlainCards) → a static grid.
  */
-export function PinnedGallery({ gridClassName, ...props }: GalleryProps & { /** Grid columns for the reduced-motion layout */ gridClassName: string }) {
-  const reduce = useMediaQuery("(prefers-reduced-motion: reduce)");
-  if (!reduce) return <Pinned {...props} />;
+export function PinnedGallery({ gridClassName, ...props }: GalleryProps & { /** Grid columns for the static layout */ gridClassName: string }) {
+  const plain = usePlainCards();
+  if (!plain) return <Pinned {...props} />;
 
   const { count, renderItem, label, header } = props;
   return (
@@ -81,12 +81,12 @@ function Pinned({
   const trackRef = useRef<HTMLUListElement>(null);
 
   const track = useTrackStops(viewportRef, trackRef, { count: n, guess: isMd ? perView.md : perView.base, paged });
-  const { active, last, near, primed, goTo } = useCardStage(zoneRef, frameRef, track.stops);
+  const { active, last, cut, goTo } = useCardStage(zoneRef, frameRef, track.stops);
 
   /* The cards never re-render while the stage moves */
   const cards = useMemo(
-    () => Array.from({ length: n }, (_, i) => renderItem({ index: i, eager: primed || i < 3 })),
-    [n, renderItem, primed],
+    () => Array.from({ length: n }, (_, i) => renderItem({ index: i, eager: i < 3 })),
+    [n, renderItem],
   );
 
   const first = paged ? active * track.per : active;
@@ -102,13 +102,17 @@ function Pinned({
   );
 
   return (
-    <div ref={zoneRef} data-near={near} className="relative" style={{ height: stageHeight(track.stops) }}>
-      <SnapStops stops={track.stops} />
+    <StageZone ref={zoneRef} stops={track.stops} cut={cut}>
       <div
         ref={frameRef}
-        className="sticky top-0 flex h-svh flex-col justify-center overflow-hidden pb-3 pt-[var(--nav-h)] md:pb-6"
+        className="sticky top-0 flex h-svh flex-col justify-center bg-inherit pb-3 pt-[var(--nav-h)] md:overflow-hidden md:pb-6"
       >
-        {header && <div className="shell pb-4 md:pb-6 lg:pb-8">{header}</div>}
+        {/* On phones the heading reaches up to the navigation: cards leave behind it */}
+        {header && (
+          <div className="stage-lid flex flex-col justify-end max-md:grow">
+            <div className="shell pb-4 md:pb-6 lg:pb-8">{header}</div>
+          </div>
+        )}
 
         <StageTrack
           viewportRef={viewportRef}
@@ -116,10 +120,8 @@ function Pinned({
           id={id}
           label={label}
           x={track.xAt(active)}
-          isOn={(i) => track.isOn(i, active)}
-          onFocusCard={(i) => {
-            if (!track.isOn(i, active)) goTo(track.stopFor(i, active), false);
-          }}
+          spotAt={(i) => track.spotAt(i, active)}
+          onFocusCard={(i) => goTo(track.stopFor(i, active), false)}
           viewportClassName="cuts-viewport pb-4 pt-1 md:pb-6"
           trackClassName="px-shell gap-4 md:gap-6"
           cardClassName={cardClassName}
@@ -145,7 +147,7 @@ function Pinned({
               aria-controls={id}
               aria-label={`Previous ${itemNoun}`}
             >
-              <ArrowLeft aria-hidden className="size-4" strokeWidth={1.6} />
+              <ArrowLeft aria-hidden className="size-4 max-md:rotate-90" strokeWidth={1.6} />
             </button>
             <button
               type="button"
@@ -155,11 +157,13 @@ function Pinned({
               aria-controls={id}
               aria-label={`Next ${itemNoun}`}
             >
-              <ArrowRight aria-hidden className="size-4" strokeWidth={1.6} />
+              <ArrowRight aria-hidden className="size-4 max-md:rotate-90" strokeWidth={1.6} />
             </button>
           </div>
         </div>
+        {/* As much below as the heading takes above, so the whole stays centred */}
+        {header && <div className="max-md:grow" />}
       </div>
-    </div>
+    </StageZone>
   );
 }

@@ -9,8 +9,8 @@ const pad = (n: number) => String(n).padStart(2, "0");
 
 /**
  * Five stages. ≥1024px: all five across with arrows between them. 768–1023px: a
- * 3 + 2 grid. Phones: ScrollRail pins the row and plain vertical scrolling brings
- * each step in turn — no swipe, no horizontally scrollable box.
+ * 3 + 2 grid. Phones: ScrollRail pins the steps and every swipe
+ * brings on the next.
  */
 export function HairSpaProcess() {
   return (

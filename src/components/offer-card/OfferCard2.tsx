@@ -34,7 +34,7 @@ function Badge({ children, className }: { children: React.ReactNode; className?:
   return (
     <span
       className={cn(
-        "absolute top-3 rounded-[6px] bg-[#29241f]/90 px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-[0.08em] text-[#e6c79a] backdrop-blur-[2px]",
+        "absolute top-3 rounded-[6px] bg-[#29241f]/90 px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-[0.08em] text-[#e6c79a]",
         className,
       )}
     >
@@ -126,20 +126,17 @@ export function OfferCard2({
   sizes = "(min-width: 1024px) 460px, 88vw",
   mediaCap = "lg",
   showSaving = true,
-  eager = false,
 }: {
   offer: OfferCardItem;
   sizes?: string;
   mediaCap?: "lg" | "all";
   /** Off where no saving is published (the homepage services) */
   showSaving?: boolean;
-  /** Load the photograph now: set by a pinned stage once the page is near it */
-  eager?: boolean;
 }) {
   /* An offer whose card is finished artwork is drawn from that file — see
      ./PosterCard2. Keyed off the record, not the id, so the services section
      (whose ids are the same three words) keeps its built cards. */
-  if (offer.poster) return <PosterCard2 offer={offer} sizes={sizes} eager={eager} />;
+  if (offer.poster) return <PosterCard2 offer={offer} sizes={sizes} />;
 
   /* Classic and Premium are art-directed as full panels — see ./PanelCard2.
      Dispatching here is what keeps the homepage and the offers page identical. */
@@ -162,7 +159,7 @@ export function OfferCard2({
             src={offer.image}
             alt={offer.alt}
             fill
-            loading={eager ? "eager" : "lazy"}
+            loading="lazy"
             sizes={sizes}
             className="object-cover"
             style={{

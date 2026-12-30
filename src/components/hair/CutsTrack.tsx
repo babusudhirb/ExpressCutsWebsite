@@ -6,8 +6,8 @@ import { MessageCircle } from "lucide-react";
 import { CUT_STYLES, type CutStyle } from "@/data/hair";
 import { cn } from "@/lib/cn";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
-import { useCardStage, useTrackStops } from "@/hooks/useCardStage";
-import { SnapStops, StageCounter, StageTrack, stageHeight } from "@/components/motion/CardStage";
+import { useCardStage, usePlainCards, useTrackStops } from "@/hooks/useCardStage";
+import { StageCounter, StageTrack, StageZone } from "@/components/motion/CardStage";
 import { Eyebrow } from "@/components/ui/button";
 import { StepButtons } from "@/components/ui/StepButtons";
 import { WaBtn2 } from "@/components/offer-card/actions";
@@ -18,12 +18,12 @@ const SIZES =
   "(min-width: 1280px) 400px, (min-width: 1024px) 32vw, (min-width: 768px) 31vw, 84vw";
 
 /**
- * The page's strongest interaction. Vertical scroll brings on the ten styles one
- * whole card at a time — three in frame from 768px, one on phones — on the shared
- * card stage (hooks/useCardStage). The browser's own scrolling is never intercepted.
+ * The page's strongest interaction. Every scroll or swipe brings on the next of the ten
+ * styles, always whole cards — three in frame from 768px, one on phones — on the shared
+ * card stage (hooks/useCardStage).
  */
 export function CutsTrack() {
-  const reduce = useMediaQuery("(prefers-reduced-motion: reduce)");
+  const plain = usePlainCards();
   return (
     <section id="cuts" aria-labelledby="cuts-title" className="bg-ivory pt-16 lg:pt-20">
       <div className="shell flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
@@ -42,7 +42,7 @@ export function CutsTrack() {
         <WaBtn2 size="md" href={waLink("Hi, I'd like to book a men's haircut at Express Cuts.")} />
       </div>
 
-      {reduce ? <CutsGrid /> : <CutsPinned />}
+      {plain ? <CutsGrid /> : <CutsPinned />}
     </section>
   );
 }
@@ -57,17 +57,16 @@ function CutsPinned() {
   const trackRef = useRef<HTMLUListElement>(null);
 
   const track = useTrackStops(viewportRef, trackRef, { count: N, guess: trio ? 3 : 1 });
-  const { active, last, near, primed, goTo } = useCardStage(zoneRef, frameRef, track.stops);
+  const { active, last, cut, goTo } = useCardStage(zoneRef, frameRef, track.stops);
 
   /* The cards never re-render while the stage moves */
-  const cards = useMemo(() => CUT_STYLES.map((cut, i) => <CutCard key={cut.id} cut={cut} eager={primed || i < 3} />), [primed]);
+  const cards = useMemo(() => CUT_STYLES.map((cut, i) => <CutCard key={cut.id} cut={cut} eager={i < 3} />), []);
 
   return (
-    <div ref={zoneRef} data-near={near} className="relative" style={{ height: stageHeight(track.stops) }}>
-      <SnapStops stops={track.stops} />
+    <StageZone ref={zoneRef} stops={track.stops} cut={cut}>
       <div
         ref={frameRef}
-        className="sticky top-0 flex h-svh flex-col justify-center overflow-hidden pb-7 pt-[var(--nav-h)]"
+        className="sticky top-0 flex h-svh flex-col justify-center pb-7 pt-[var(--nav-h)] md:overflow-hidden"
       >
         <div className="w-full">
           <StageTrack
@@ -76,10 +75,8 @@ function CutsPinned() {
             id="cuts-track"
             label="Haircut styles"
             x={track.xAt(active)}
-            isOn={(i) => track.isOn(i, active)}
-            onFocusCard={(i) => {
-              if (!track.isOn(i, active)) goTo(track.stopFor(i, active), false);
-            }}
+            spotAt={(i) => track.spotAt(i, active)}
+            onFocusCard={(i) => goTo(track.stopFor(i, active), false)}
             viewportClassName="cuts-viewport pb-7 pt-2"
             trackClassName="px-shell gap-4 md:gap-6"
             cardClassName="cuts-card"
@@ -95,11 +92,12 @@ function CutsPinned() {
               atEnd={active === last}
               controls="cuts-track"
               label="style"
+              deck
             />
           </div>
         </div>
       </div>
-    </div>
+    </StageZone>
   );
 }
 

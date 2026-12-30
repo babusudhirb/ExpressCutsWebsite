@@ -7,8 +7,8 @@ import { HOME_OFFERS } from "@/data/home-offers";
 import { SITE, TEL } from "@/lib/site";
 import { cn } from "@/lib/cn";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
-import { useCardStage, useTrackStops } from "@/hooks/useCardStage";
-import { SnapStops, StageCounter, StageTrack, stageHeight } from "@/components/motion/CardStage";
+import { useCardStage, usePlainCards, useTrackStops } from "@/hooks/useCardStage";
+import { StageCounter, StageTrack, StageZone } from "@/components/motion/CardStage";
 import { Eyebrow } from "@/components/ui/button";
 import { StepButtons } from "@/components/ui/StepButtons";
 import { OfferCard2 } from "@/components/offer-card/OfferCard2";
@@ -19,16 +19,16 @@ const N = HOME_OFFERS.length;
 type Layout = "side" | "stacked";
 
 /**
- * At every size, vertical scroll brings on the nine packages one whole card at a
- * time (see hooks/useCardStage): two side by side from 768px, one on phones.
+ * At every size, a scroll or a swipe brings on the next of the nine packages, always
+ * whole cards (see hooks/useCardStage): two side by side from 768px, one on phones.
  * Wide and tall → intro beside the pinned track. Otherwise → intro above it.
- * Reduced motion → a static grid.
+ * Reduced motion, or a phone held sideways → a static grid.
  */
 export function OffersSection() {
   /* useSyncExternalStore-backed, so hydration renders the server branch first (no mismatch) */
-  const reduce = useMediaQuery("(prefers-reduced-motion: reduce)");
+  const plain = usePlainCards();
   const side = useMediaQuery("(min-width: 1024px) and (min-height: 760px)");
-  if (reduce) return <OffersGrid />;
+  if (plain) return <OffersGrid />;
   const layout: Layout = side ? "side" : "stacked";
   /* Keyed so scroll tracking re-attaches to the new zone when the layout swaps */
   return <OffersPinned key={layout} layout={layout} />;
@@ -82,7 +82,7 @@ function OffersPinned({ layout }: { layout: Layout }) {
   const trackRef = useRef<HTMLUListElement>(null);
 
   const track = useTrackStops(viewportRef, trackRef, { count: N, guess: pair ? 2 : 1 });
-  const { active, last, near, primed, goTo } = useCardStage(zoneRef, frameRef, track.stops);
+  const { active, last, cut, goTo } = useCardStage(zoneRef, frameRef, track.stops);
 
   const sizes = side ? "(min-width: 1280px) 440px, 36vw" : "(min-width: 768px) 46vw, 92vw";
   /* The cards never re-render while the stage moves */
@@ -90,10 +90,10 @@ function OffersPinned({ layout }: { layout: Layout }) {
     () =>
       HOME_OFFERS.map((offer) => (
         <motion.div key={offer.id} initial={false} animate="show" className="flex h-full items-center">
-          <OfferCard2 offer={offer} sizes={sizes} mediaCap="all" eager={primed} />
+          <OfferCard2 offer={offer} sizes={sizes} mediaCap="all" />
         </motion.div>
       )),
-    [sizes, primed],
+    [sizes],
   );
 
   const stage = (
@@ -103,10 +103,8 @@ function OffersPinned({ layout }: { layout: Layout }) {
       id="offers-track"
       label="Grooming packages"
       x={track.xAt(active)}
-      isOn={(i) => track.isOn(i, active)}
-      onFocusCard={(i) => {
-        if (!track.isOn(i, active)) goTo(track.stopFor(i, active), false);
-      }}
+      spotAt={(i) => track.spotAt(i, active)}
+      onFocusCard={(i) => goTo(track.stopFor(i, active), false)}
       viewportClassName={cn("@container", side ? "flex-1 py-4" : "pb-5 pt-3")}
       trackClassName={cn("items-stretch gap-5", side ? "pl-[88px] pr-[var(--gutter)]" : "px-shell")}
       cardClassName={
@@ -128,14 +126,15 @@ function OffersPinned({ layout }: { layout: Layout }) {
       atEnd={active === last}
       controls="offers-track"
       label="package"
+      deck
     />
   );
 
   if (side) {
     return (
-      <section id="offers" aria-labelledby="offers-title" className={cn(OFFER_CARD_FONTS, "bg-cream")}>
-        <div ref={zoneRef} data-near={near} className="relative" style={{ height: stageHeight(track.stops) }}>
-          <SnapStops stops={track.stops} />
+      /* The frame has room for the navigation: a link here lands with the stage in place */
+      <section id="offers" aria-labelledby="offers-title" className={cn(OFFER_CARD_FONTS, "scroll-mt-0! bg-cream")}>
+        <StageZone ref={zoneRef} stops={track.stops} cut={cut}>
           <div
             ref={frameRef}
             /* The tallest a card may be here: the frame less the navigation and its own padding */
@@ -153,7 +152,7 @@ function OffersPinned({ layout }: { layout: Layout }) {
               {stage}
             </div>
           </div>
-        </div>
+        </StageZone>
       </section>
     );
   }
@@ -164,12 +163,11 @@ function OffersPinned({ layout }: { layout: Layout }) {
         <OffersIntro />
         <CallLine />
       </div>
-      <div ref={zoneRef} data-near={near} className="relative" style={{ height: stageHeight(track.stops) }}>
-        <SnapStops stops={track.stops} />
+      <StageZone ref={zoneRef} stops={track.stops} cut={cut}>
         <div
           ref={frameRef}
           /* Navigation, the track's padding, the counter row and the frame's own foot */
-          className="sticky top-0 flex h-svh flex-col justify-center overflow-hidden pb-3 pt-[var(--nav-h)] [--card-max-h:calc(100svh-var(--nav-h)-5.75rem)]"
+          className="sticky top-0 flex h-svh flex-col justify-center pb-3 pt-[var(--nav-h)] [--card-max-h:calc(100svh-var(--nav-h)-5.75rem)] md:overflow-hidden"
         >
           <div className="w-full">
             {stage}
@@ -179,12 +177,12 @@ function OffersPinned({ layout }: { layout: Layout }) {
             </div>
           </div>
         </div>
-      </div>
+      </StageZone>
     </section>
   );
 }
 
-/* ───────────────────────── Reduced motion: static grid ───────────────────────── */
+/* ───────────────────────── Without a stage: static grid ───────────────────────── */
 
 function OffersGrid() {
   return (

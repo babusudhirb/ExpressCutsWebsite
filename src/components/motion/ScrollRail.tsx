@@ -3,8 +3,8 @@
 import { Children, useEffect, useMemo, useRef, useState } from "react";
 import { motion, type Variants } from "motion/react";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
-import { STAGE_STEP, useCardStage } from "@/hooks/useCardStage";
-import { SnapStops, StageCounter } from "./CardStage";
+import { spotOf, useCardStage, usePlainCards } from "@/hooks/useCardStage";
+import { StageCounter, stageRun } from "./CardStage";
 import { cn } from "@/lib/cn";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -28,9 +28,9 @@ const reveal: Variants = {
 /**
  * ≥768px: every item in one grid, all visible together.
  * Phones: one item per screen on the shared card stage (hooks/useCardStage). The
- * frame pins between the navigation and the action bar while vertical scroll
- * brings on one whole card at a time.
- * Reduced motion: a plain vertical stack.
+ * frame pins between the navigation and the action bar, and every swipe brings on
+ * the next whole card.
+ * Reduced motion, or a phone held sideways: a plain stack.
  */
 export function ScrollRail({
   children,
@@ -50,36 +50,39 @@ export function ScrollRail({
   const items = useMemo(() => Children.toArray(children), [children]);
   const n = items.length;
   const reduce = useMediaQuery("(prefers-reduced-motion: reduce)");
+  const plain = usePlainCards();
   const phone = useMediaQuery("(max-width: 767px)");
   /* Phone layout is CSS (max-md:), so it paints correctly before hydration */
-  const rail = !reduce;
+  const rail = !plain && n > 1;
   const pinned = phone && rail;
 
   const zoneRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
-  const viewportRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLUListElement>(null);
   const imgH = useRef(0);
-  const [box, setBox] = useState<{ top: number; pitch: number } | null>(null);
-  const { active, near, primed, goTo } = useCardStage(zoneRef, frameRef, n, pinned);
+  /** The frame's place on the screen, and the height of the navigation above it */
+  const [box, setBox] = useState<{ top: number; bars: number } | null>(null);
+  const { active, cut, goTo } = useCardStage(zoneRef, frameRef, n, {
+    enabled: pinned,
+    /* Until the page has gone this much further, the section's heading may show above the frame */
+    lead: box ? box.top - box.bars : 0,
+    bars: box?.bars,
+  });
 
   useEffect(() => {
     const frame = frameRef.current;
-    const viewport = viewportRef.current;
     const track = trackRef.current;
-    if (!pinned || !frame || !viewport || !track) return;
+    if (!pinned || !frame || !track) return;
 
     const measure = () => {
-      const cards = Array.from(track.children) as HTMLElement[];
-      const navH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--nav-h")) || 72;
+      const bars = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--nav-h")) || 72;
       /* The small viewport height: steady while the address bar comes and goes */
-      const screen = svh();
-      const room = screen - navH - BAR_ALLOWANCE;
+      const room = svh() - bars - BAR_ALLOWANCE;
 
       /* Cards that size their photograph from `--offer2-img-max` (the offer card)
          give it up first, so a whole card — buttons included — fits one screen.
          Cards that ignore the variable are unaffected. */
-      const cardW = cards[0]?.offsetWidth ?? viewport.clientWidth;
+      const cardW = track.clientWidth;
       const current = imgH.current || cardW * 0.75;
       const next = Math.round(Math.min(cardW * 0.75, Math.max(MIN_IMG_H, current + room - frame.offsetHeight)));
       if (Math.abs(next - imgH.current) > 1) {
@@ -87,27 +90,20 @@ export function ScrollRail({
         frame.style.setProperty("--offer2-img-max", `${next}px`);
       }
 
-      const top = Math.round(navH + Math.max(12, (room - frame.offsetHeight) / 2));
-      const pitch = cards.length > 1 ? cards[1].offsetLeft - cards[0].offsetLeft : 0;
-      setBox((prev) => (prev && prev.top === top && prev.pitch === pitch ? prev : { top, pitch }));
+      const top = Math.round(bars + Math.max(12, (room - frame.offsetHeight) / 2));
+      setBox((prev) => (prev && prev.top === top && prev.bars === bars ? prev : { top, bars }));
     };
 
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(frame);
-    ro.observe(viewport);
     ro.observe(track);
-    return () => ro.disconnect();
+    return () => {
+      ro.disconnect();
+      frame.style.removeProperty("--offer2-img-max");
+      imgH.current = 0;
+    };
   }, [pinned]);
-
-  /* Lazy photographs waiting off stage are clipped, so the browser never sees them
-     coming; ask for them once the page is near */
-  useEffect(() => {
-    if (!pinned || !primed) return;
-    trackRef.current?.querySelectorAll<HTMLImageElement>('img[loading="lazy"]').forEach((img) => {
-      img.loading = "eager";
-    });
-  }, [pinned, primed]);
 
   const cards = useMemo(
     () =>
@@ -122,41 +118,37 @@ export function ScrollRail({
   const top = box ? `${box.top}px` : "calc(var(--nav-h) + 12px)";
 
   return (
-    <div ref={zoneRef} data-near={near && pinned} className="relative">
-      {rail && n > 1 && <SnapStops stops={n} top={top} className="md:hidden" />}
+    <div
+      ref={zoneRef}
+      data-stage={rail || undefined}
+      data-cut={cut}
+      className="relative"
+      style={rail ? ({ "--stage-pitch": `calc(100lvh - ${top})` } as React.CSSProperties) : undefined}
+    >
       <div ref={frameRef} className={cn(rail && "max-md:sticky")} style={rail ? { top } : undefined}>
-        <div ref={viewportRef} className={cn(rail && "stage-viewport max-md:-mx-[var(--gutter)] md:overflow-visible")}>
-          <div
-            className={cn(rail && "max-md:w-max", pinned && "stage-track")}
-            style={pinned ? { transform: `translate3d(${-(box?.pitch ?? 0) * active}px, 0, 0)` } : undefined}
-          >
-            <motion.ul
-              ref={trackRef}
-              aria-label={label}
-              /* On phones the stage does the moving, so the cards are simply there */
-              initial={reduce ? false : "hidden"}
-              animate={pinned ? "show" : undefined}
-              whileInView="show"
-              viewport={{ once: true, amount: 0.1 }}
-              variants={list}
-              className={cn("grid gap-4", gridClassName, rail && "max-md:flex max-md:w-max max-md:px-[var(--gutter)]")}
+        <motion.ul
+          ref={trackRef}
+          aria-label={label}
+          initial={reduce ? false : "hidden"}
+          whileInView="show"
+          viewport={{ once: true, amount: 0.1 }}
+          variants={list}
+          /* `rail-still`: on phones the stage does the moving, so the cards are simply there */
+          className={cn("grid gap-4", gridClassName, rail ? "rail-still relative z-[1] max-md:stage-deck" : "sm:max-md:grid-cols-2")}
+        >
+          {cards.map((card, i) => (
+            <li
+              key={i}
+              data-at={rail ? spotOf(i, active) : undefined}
+              onFocusCapture={() => {
+                if (pinned && i !== active) goTo(i, false);
+              }}
             >
-              {cards.map((card, i) => (
-                <li
-                  key={i}
-                  data-on={pinned ? i === active : undefined}
-                  onFocusCapture={() => {
-                    if (pinned && i !== active) goTo(i, false);
-                  }}
-                  className={cn(rail && "max-md:w-[calc(100vw_-_2*var(--gutter))] max-md:shrink-0", pinned && "stage-card")}
-                >
-                  {card}
-                </li>
-              ))}
-            </motion.ul>
-          </div>
-        </div>
-        {rail && n > 1 && (
+              {card}
+            </li>
+          ))}
+        </motion.ul>
+        {rail && (
           <StageCounter
             first={active}
             count={n}
@@ -166,10 +158,8 @@ export function ScrollRail({
           />
         )}
       </div>
-      {/* The scroll the stage lives on: in the page from the first paint, so nothing below ever jumps */}
-      {rail && n > 1 && (
-        <div aria-hidden className="motion-reduce:hidden md:hidden" style={{ height: `${(n - 1) * STAGE_STEP}svh` }} />
-      )}
+      {/* The page the stage lives on: there from the first paint, so nothing below ever jumps */}
+      {rail && <div aria-hidden className="motion-reduce:hidden md:hidden" style={{ height: stageRun(n) }} />}
     </div>
   );
 }

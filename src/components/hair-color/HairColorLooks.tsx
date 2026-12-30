@@ -5,9 +5,8 @@ import { Reveal } from "@/components/motion/Reveal";
 import { ScrollRail } from "@/components/motion/ScrollRail";
 
 /**
- * Five colour looks. ≥768px they share one row; on phones ScrollRail pins the row
- * and ordinary vertical scrolling brings one card at a time — no swipe, no sideways
- * scrollbar.
+ * Five colour looks. ≥768px they share one row; on phones ScrollRail pins them and
+ * every swipe brings on the next.
  */
 export function HairColorLooks() {
   return (

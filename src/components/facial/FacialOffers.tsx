@@ -45,12 +45,13 @@ const INCLUDE_ICONS: [RegExp, LucideIcon][] = [
 const iconFor = (service: string) => INCLUDE_ICONS.find(([re]) => re.test(service))?.[1] ?? Check;
 
 /**
- * Six facial offers on a pinned track: two to a screen from 768px, one on phones.
- * Native vertical scroll moves the row sideways — no swipe, no horizontal scrollbar.
+ * Six facial offers on a pinned stage: two to a screen from 768px, one on phones.
+ * Every scroll or swipe brings on the next screenful.
  */
 export function FacialOffers() {
   return (
-    <section id="offers" aria-labelledby="facial-offers-title" className="bg-ivory">
+    /* The pinned frame has room for the navigation: a link here lands with it in place */
+    <section id="offers" aria-labelledby="facial-offers-title" className="bg-ivory motion-safe:scroll-mt-0!">
       <PinnedGallery
         id="facial-offers-track"
         label="Facial offers"
@@ -119,7 +120,7 @@ function FacialOfferCard({
         </div>
         <span
           aria-hidden
-          className="tabular absolute right-3.5 top-3.5 grid h-9 min-w-9 place-items-center rounded-full border border-ivory/25 bg-ink/70 px-2.5 text-[12.5px] font-semibold tracking-[0.06em] text-ivory backdrop-blur-[2px] @min-[440px]:right-4 @min-[440px]:top-4"
+          className="tabular absolute right-3.5 top-3.5 grid h-9 min-w-9 place-items-center rounded-full border border-ivory/25 bg-ink/75 px-2.5 text-[12.5px] font-semibold tracking-[0.06em] text-ivory @min-[440px]:right-4 @min-[440px]:top-4"
         >
           {offer.number}
         </span>

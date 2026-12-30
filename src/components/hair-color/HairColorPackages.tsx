@@ -10,7 +10,7 @@ import { CallNow } from "@/components/ui/CallNow";
  * The dark close from the reference: the section title on the left, three package
  * cards on the right, each with its colour photograph set into the card. These are
  * complete grooming packages that include hair colour — never a colour-only price.
- * Phones show one card per screen through vertical scrolling.
+ * Phones show one card per screen, the next with every swipe.
  */
 export function HairColorPackages() {
   return (
@@ -36,7 +36,8 @@ export function HairColorPackages() {
           </p>
         </Reveal>
 
-        <Reveal delay={0.1} className="min-w-0">
+        {/* On phones the stage brings the cards in, so they are simply there */}
+        <Reveal delay={0.1} className="min-w-0 max-md:transform-none! max-md:opacity-100!">
           <ScrollRail label="Grooming packages that include hair colour" tone="dark" gridClassName="md:grid-cols-3 md:gap-4">
             {COLOR_PACKAGES.map((p) => (
               <article

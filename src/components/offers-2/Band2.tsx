@@ -5,8 +5,8 @@ import { motion } from "motion/react";
 import type { Section2 } from "@/data/offers-2";
 import { cn } from "@/lib/cn";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
-import { useCardStage, useTrackStops } from "@/hooks/useCardStage";
-import { SnapStops, StageTrack, stageHeight } from "@/components/motion/CardStage";
+import { useCardStage, usePlainCards, useTrackStops } from "@/hooks/useCardStage";
+import { StageTrack, StageZone } from "@/components/motion/CardStage";
 import { Card2, KingsCard2 } from "./Card2";
 import { MobileBand2 } from "./MobileBand2";
 import { TAB_H } from "./TabBar2";
@@ -22,26 +22,27 @@ const STAGE = `calc(100svh - var(--nav-h) - ${TAB_H}px)`;
 
 /**
  * One offer band on the shared card stage (hooks/useCardStage): a tall zone, a
- * sticky frame, and vertical scroll that brings on one whole card at a time. Two
- * cards fill the track from 1024px.
+ * sticky frame, and one more whole card with every scroll. Two cards fill the track
+ * from 1024px.
  *
  * The frame caps the card's height (`--card-max-h`) so a card — buttons
  * included — always fits. Off-stage cards are transparent and take no clicks.
  *
  * Bands that fit (2 cards on desktop, King's Ritual) are not pinned; they still
- * fill the screen and animate in. Reduced motion → a plain grid.
+ * fill the screen and animate in. Without a stage (usePlainCards) → a plain grid.
  */
 export function Band2({ section }: { section: Section2 }) {
   const reduce = useMediaQuery("(prefers-reduced-motion: reduce)");
+  const plain = usePlainCards();
   const wide = useMediaQuery("(min-width: 1024px)");
   const single = section.offers.length === 1;
   const perView = wide ? 2 : 1;
 
   /* Phones get their own band: the intro scrolls away, then one card at a time
      holds inside a pinned frame. Desktop keeps the two-up track below, untouched. */
-  if (!wide && !single) return <MobileBand2 section={section} reduce={reduce} />;
+  if (!wide && !single) return <MobileBand2 section={section} plain={plain} />;
 
-  if (single || reduce || section.offers.length <= perView) {
+  if (single || plain || section.offers.length <= perView) {
     return (
       <Shell section={section}>
         {single ? (
@@ -171,23 +172,23 @@ function Pinned({ section, perView }: { section: Section2; perView: number }) {
   const trackRef = useRef<HTMLUListElement>(null);
 
   const track = useTrackStops(viewportRef, trackRef, { count: section.offers.length, guess: perView });
-  const { active, near, primed, goTo } = useCardStage(zoneRef, frameRef, track.stops);
+  const { active, cut, goTo } = useCardStage(zoneRef, frameRef, track.stops);
 
   /* The cards never re-render while the stage moves */
   const cards = useMemo(
-    () => section.offers.map((offer) => <Card2 key={offer.id} offer={offer} eager={primed} still />),
-    [section.offers, primed],
+    () => section.offers.map((offer) => <Card2 key={offer.id} offer={offer} still />),
+    [section.offers],
   );
 
   return (
     <section
       id={section.id}
       aria-labelledby={`${section.id}-title`}
-      style={{ scrollMarginTop: UNDER_CHROME }}
+      /* The frame has room for the bars over it: a tab lands with the stage in place */
+      style={{ scrollMarginTop: 0 }}
       className={cn(dark ? "bg-[#29241f]" : "bg-[#f5efe6]")}
     >
-      <div ref={zoneRef} data-near={near} className="relative" style={{ height: stageHeight(track.stops) }}>
-        <SnapStops stops={track.stops} />
+      <StageZone ref={zoneRef} stops={track.stops} cut={cut}>
         <div
           ref={frameRef}
           className="sticky top-0 flex h-svh flex-col justify-center overflow-hidden pb-8 pt-[calc(var(--nav-h)+58px)] [--card-max-h:calc(100svh-var(--nav-h)-58px-4rem)]"
@@ -200,10 +201,8 @@ function Pinned({ section, perView }: { section: Section2; perView: number }) {
               id={`${section.id}-track`}
               label={`${section.title} offers`}
               x={track.xAt(active)}
-              isOn={(i) => track.isOn(i, active)}
-              onFocusCard={(i) => {
-                if (!track.isOn(i, active)) goTo(track.stopFor(i, active), false);
-              }}
+              spotAt={(i) => track.spotAt(i, active)}
+              onFocusCard={(i) => goTo(track.stopFor(i, active), false)}
               viewportClassName="@container flex-1 py-2"
               trackClassName="items-stretch gap-5"
               /* One card per screen below 1024px, exactly two from 1024px */
@@ -214,7 +213,7 @@ function Pinned({ section, perView }: { section: Section2; perView: number }) {
             {section.script && <Script text={section.script} className="hidden text-right xl:block" />}
           </div>
         </div>
-      </div>
+      </StageZone>
     </section>
   );
 }

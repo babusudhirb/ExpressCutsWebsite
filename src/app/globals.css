@@ -197,72 +197,126 @@
 
 /* ───────────────────────── Card stage ───────────────────────── */
 
-/* The pinned, one-card-at-a-time tracks (hooks/useCardStage).
-   Scroll only picks the current stop; these transitions carry the cards there, so
-   nothing is computed per frame and every hand-over ends on a whole card. */
+/* The pinned stages that show whole cards, one gesture at a time (lib/scroll-engine).
+   The engine only says which card is on. Everything that moves, moves here, so a change
+   costs no work per frame, takes the same time after a hard flick as after a small swipe,
+   and always ends on a whole card. */
 :root {
   --stage-ease: cubic-bezier(0.32, 0.72, 0, 1);
-  --stage-time: 0.6s;
+  --stage-time: 0.75s;
+  /* The least by which a stage's zone is taller than its frame */
+  --stage-run: 0svh;
+  /* How far apart the cards of a deck wait: a whole screen, so none ever peeks in */
+  --stage-pitch: calc(100lvh - var(--nav-h));
 }
-.stage-viewport {
-  overflow: hidden;
-  overflow: clip;
-}
-.stage-track {
-  transition: transform var(--stage-time) var(--stage-ease);
-}
-.stage-card {
-  transition:
-    opacity 0.45s ease-out,
-    transform var(--stage-time) var(--stage-ease);
-  backface-visibility: hidden;
-}
-/* Off stage it is transparent, not `visibility: hidden`: it stays painted, so its
-   photograph is already decoded when its turn comes, and it can still take focus */
-.stage-card[data-on="false"] {
-  opacity: 0;
-  transform: scale(0.965);
-  pointer-events: none;
-  transition-duration: 0.3s, var(--stage-time);
-}
-/* Cards that change places in one spot instead of travelling (offers page, phones) */
-.stage-stack > .stage-card[data-on="false"][data-side="next"] {
-  transform: translate3d(0, 22px, 0) scale(0.975);
-}
-.stage-stack > .stage-card[data-on="false"][data-side="past"] {
-  transform: translate3d(0, -22px, 0) scale(0.975);
-}
-[data-near="true"] .stage-track,
-[data-near="true"] .stage-card {
-  will-change: transform, opacity;
-}
-.stage-bar {
-  transition: transform var(--stage-time) var(--stage-ease);
-}
-.stage-stop {
-  position: absolute;
-  left: 0;
-  width: 1px;
-  height: 1px;
-  pointer-events: none;
-}
-/* Touch screens: the browser rests a swipe on the next card. useCardStage sets
-   data-snap on a stage for the length of one swipe. Between two cards the stops are
-   mandatory, the only setting under which a hard flick always stops at the very next
-   one. On the way in only the nearest end draws the page, from a third of a screen. */
-@media (pointer: coarse) and (prefers-reduced-motion: no-preference) {
-  html:has([data-snap]) {
-    scroll-snap-type: y proximity;
+/* Under a finger the run is long enough for the momentum of any flick to end in it */
+@media (max-width: 767.98px), (any-pointer: coarse) {
+  :root {
+    --stage-run: 300svh;
   }
-  html:has([data-snap="all"]) {
-    scroll-snap-type: y mandatory;
+}
+/* On a pinned stage a swipe asks for a card, so the browser must not scroll the page with it.
+   Set on the stage and not on the page, which would cost a restyle of every element in it */
+[data-stage][data-paging] {
+  touch-action: pan-x pinch-zoom;
+}
+
+@layer components {
+  /* From 768px the cards stand on one sideways track */
+  .stage-viewport {
+    overflow: hidden;
+    overflow: clip;
   }
-  [data-snap="all"] .stage-stop,
-  [data-snap="first"] .stage-stop[data-snap-stop="first"],
-  [data-snap="last"] .stage-stop[data-snap-stop="last"] {
-    scroll-snap-align: start;
-    scroll-snap-stop: always;
+  .stage-track {
+    display: flex;
+    width: max-content;
+    transform: translate3d(var(--x, 0px), 0, 0);
+    transition: transform var(--stage-time) var(--stage-ease);
   }
+  .stage-card {
+    flex-shrink: 0;
+    backface-visibility: hidden;
+    /* Solid well before it stands still: a card on its way in never looks washed out */
+    transition:
+      opacity 0.3s ease-out,
+      transform var(--stage-time) var(--stage-ease);
+  }
+  /* Off stage it is transparent, not `visibility: hidden`: it can still take focus */
+  .stage-card:not([data-at="on"]) {
+    opacity: 0;
+    transform: scale(0.965);
+    pointer-events: none;
+    transition-duration: 0.45s, var(--stage-time);
+  }
+  .stage-bar {
+    transition: transform var(--stage-time) var(--stage-ease);
+  }
+}
+
+/* A deck: every card in the one place, the others a screen above or below it. A change
+   moves two whole, solid cards the way the finger went, like the next page of a feed */
+@utility stage-deck {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  width: auto;
+  transform: none;
+  transition: none;
+  & > [data-at] {
+    grid-area: 1 / 1;
+    opacity: 1;
+    transform: translate3d(0, calc(var(--at, 0) * var(--stage-pitch)), 0);
+    transition:
+      transform var(--stage-time) var(--stage-ease),
+      opacity 0s;
+    backface-visibility: hidden;
+  }
+  & > :is([data-at="next"], [data-at="after"]) {
+    --at: 1;
+    pointer-events: none;
+  }
+  & > :is([data-at="prev"], [data-at="before"]) {
+    --at: -1;
+    pointer-events: none;
+  }
+  /* Painted only while they can be needed: a card on its way out until it is gone, the
+     two next to it as long as the stage is pinned */
+  & > :is([data-at="before"], [data-at="after"]) {
+    opacity: 0;
+    transition-delay: 0s, var(--stage-time);
+  }
+  [data-stage]:not([data-live]) & > :is([data-at="prev"], [data-at="next"]) {
+    opacity: 0;
+  }
+}
+
+/* Cards cross the counter below them, and leave behind a heading inside the frame */
+@media (max-width: 767.98px) {
+  .stage-viewport {
+    z-index: 1;
+    overflow: visible;
+  }
+}
+/* A rail's cards make an entrance on larger screens only; here they are there from the start */
+@media (max-width: 767.98px) and (prefers-reduced-motion: no-preference) {
+  .rail-still > li > div,
+  .rail-still > li > div > article {
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+  }
+}
+.stage-lid {
+  position: relative;
+  z-index: 2;
+  background-color: inherit;
+}
+
+[data-near] :is(.stage-track, [data-at="on"], [data-at="prev"], [data-at="next"]) {
+  will-change: transform;
+}
+/* Put in order while nobody can see it */
+[data-cut="true"] :is(.stage-track, .stage-bar, [data-at]) {
+  transition: none;
 }
 
 /* ───────────────────────── Offers ───────────────────────── */
@@ -271,25 +325,6 @@
 .offer-zoom {
   -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 9%, #000 91%, transparent 100%);
   mask-image: linear-gradient(90deg, transparent 0, #000 9%, #000 91%, transparent 100%);
-}
-
-/* Short screens: tighten the card body so the tallest package (seven inclusions)
-   still fits the pinned frame with a usable photograph. */
-@media (max-height: 800px) {
-  .offers-fit .offer-body {
-    padding-top: 1.125rem;
-    padding-bottom: 1.125rem;
-  }
-  .offers-fit .offer-list {
-    margin-top: 1rem;
-    padding-top: 0.875rem;
-  }
-  .offers-fit .offer-list > :not(:last-child) {
-    margin-block-end: 0.3rem;
-  }
-  .offers-fit .offer-cta {
-    margin-top: 1.125rem;
-  }
 }
 
 /* ───────────────────────── Hair page ───────────────────────── */
